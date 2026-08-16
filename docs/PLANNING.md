@@ -12,7 +12,49 @@
     - Why: role-based portals (admin/teacher/student/parent) via routing, and it can also host each school's public marketing/website pages — one framework for both the app and the public site.
   - **Deployment:** Vercel (frontend), a managed Postgres + app host for the Django backend (e.g. Railway/Render — decide when we get there).
 
-## 2. Roles & access
+## 2. Project structure (planned)
+
+Monorepo — one repo holding both backend and frontend, since this is a solo effort and they evolve together. Nothing here is scaffolded yet; this is the intended layout for when Phase 0 starts.
+
+```
+school-magament-system/
+├── backend/                     # Django + DRF
+│   ├── config/                  # settings, root urls, wsgi/asgi
+│   ├── apps/
+│   │   ├── tenants/              # school (tenant) model, tenant-scoping middleware/mixins
+│   │   ├── accounts/             # users, auth, roles/permissions
+│   │   ├── academics/            # classes, sections, subjects, enrollment
+│   │   ├── attendance/
+│   │   ├── assessments/          # exams, grades, report cards
+│   │   ├── finance/               # school-internal fee structures, invoices, payments
+│   │   ├── website/                # per-school public site content (pages, announcements, media)
+│   │   └── billing/                 # platform-level subscriptions/billing
+│   ├── manage.py
+│   └── pyproject.toml (or requirements/)
+├── frontend/                     # Next.js
+│   ├── app/
+│   │   ├── (marketing)/           # public marketing/pricing pages for the SaaS product itself
+│   │   ├── (school-site)/          # each school's public website, resolved by subdomain
+│   │   ├── (dashboard)/
+│   │   │   ├── admin/               # school admin portal
+│   │   │   ├── teacher/
+│   │   │   └── student/
+│   │   └── (auth)/                 # login/signup
+│   ├── components/
+│   ├── lib/                        # API client, auth helpers, hooks
+│   └── package.json
+├── docs/
+│   └── PLANNING.md
+└── .claude/
+    └── skills/school-mgmt-plan/
+```
+
+Notes:
+- `apps/tenants` is the foundation everything else depends on — every other Django app's models get a `school` FK, and a shared base queryset/permission class enforces tenant scoping so individual views can't forget it.
+- `(marketing)`, `(school-site)`, `(dashboard)`, `(auth)` are Next.js route groups — they share one deployable app but keep concerns visually separated in the codebase.
+- Backend and frontend stay decoupled (REST API boundary) so either could later be redeployed or swapped independently if needed.
+
+## 3. Roles & access
 
 | Role | Can do |
 |---|---|
@@ -24,7 +66,7 @@
 
 Every school-scoped model carries a `school_id` (tenant) foreign key, and access control must enforce **both** role permissions **and** tenant isolation — a school admin or teacher must never be able to see another school's data, enforced at the query layer (not just hidden in the UI).
 
-## 3. Core domain model (conceptual, not schema yet)
+## 4. Core domain model (conceptual, not schema yet)
 
 - **Tenancy:** schools (tenant), subscription/plan info per school
 - **People:** users (auth identity), profiles (platform admin/school admin/teacher/student/parent), students, teachers — all scoped to a school except platform admin
@@ -36,55 +78,57 @@ Every school-scoped model carries a `school_id` (tenant) foreign key, and access
 - **School website:** per-school site settings (name, logo, theme/colors, domain/subdomain), pages (home/about/admissions/contact), announcements/news posts, media/gallery
 - **Billing (platform-level):** subscription plans, per-school billing status — separate from the school-internal fees module above
 
-## 4. Roadmap (phased milestones)
+## 5. Roadmap (phased milestones)
 
-### Phase 0 — Foundations
+Sizes are rough relative effort (S/M/L), not calendar time — useful for pacing a solo, no-deadline build.
+
+### Phase 0 — Foundations `L`
 - Django + DRF backend scaffold, Next.js frontend scaffold, repo structure, env config
 - Core tenancy model: school as a first-class entity, every school-scoped table carries `school_id`
 - Auth: platform admin / school admin / teacher / student login
 - Base layout, role-based routing/dashboards (empty shells)
 
-### Phase 1 — People & academic structure
+### Phase 1 — People & academic structure `M`
 - School admin CRUD: students, teachers, classes, sections, subjects
 - Enrollment: assign students to class/section per academic year
 - Assign teachers to subjects/classes
 
-### Phase 2 — Attendance
+### Phase 2 — Attendance `S`
 - Teacher: take daily attendance for their class
 - Student: view own attendance history
 - School admin: view/edit attendance, basic attendance reports (e.g. % present)
 
-### Phase 3 — Grades & report cards
+### Phase 3 — Grades & report cards `M`
 - Define exams/assessments per term
 - Teacher: enter grades per student/subject/exam
 - Generate report card view per student (and printable/exportable version)
 
-### Phase 4 — Fees & payments
+### Phase 4 — Fees & payments `M`
 - Define fee structures per class/term
 - Generate invoices per student
 - Record payments, track outstanding balance
 - School admin: fee collection reports
 
-### Phase 5 — Public school website
+### Phase 5 — Public school website `M`
 - Per-school site settings: name, logo, theme colors, subdomain (e.g. `schoolname.yourapp.com`)
 - Editable pages: home, about, admissions/contact
 - Announcements/news feed, media/photo gallery
 - This is a sales differentiator — revisit whether to pull it earlier once Phase 0's tenancy model exists
 
-### Phase 6 — Tenant onboarding & platform billing
+### Phase 6 — Tenant onboarding & platform billing `M`
 - Self-serve (or admin-assisted) school signup flow
 - Subscription plans, payment integration (e.g. Stripe) for platform billing — distinct from the school's own fee-collection module in Phase 4
 - Plan limits/tiers if applicable (e.g. student count caps per tier)
 
-### Phase 7 — Polish & extras
+### Phase 7 — Polish & extras `L`
 - Dashboards with real summaries (attendance %, fee collection, grade averages)
 - Notifications (e.g. absence alerts, fee due reminders) — email to start
 - Parent portal (read-only view of their child's data)
 - Data export (CSV/PDF report cards, fee receipts)
 
-Each phase should end with something usable end-to-end (not just backend) — e.g. after Phase 2 you can actually run attendance for a real class, not just have the tables for it.
+Each phase should end with something usable end-to-end (not just backend) — e.g. after Phase 2 you can actually run attendance for a real class, not just have the tables for it. Dependency order: 0 → 1 → 2/3/4 (can interleave once 1 is done) → 5 → 6 → 7. Phase 5 (website) only needs Phase 0's tenancy model, so it's the one phase most reasonable to pull earlier if you want a sellable demo sooner.
 
-## 5. Non-functional considerations
+## 6. Non-functional considerations
 
 - **Tenant isolation:** every query scoped to `school_id`; consider a shared-DB-with-tenant-column approach for MVP (see open decisions) but enforce isolation centrally (e.g. DRF permission/queryset base classes), not per-view
 - **Data integrity:** one academic year/class/section per student per term — avoid double-enrollment
@@ -92,7 +136,7 @@ Each phase should end with something usable end-to-end (not just backend) — e.
 - **Backups:** managed Postgres backups; confirm retention on whatever host is chosen
 - **Privacy:** student data is sensitive — restrict admin-only fields (e.g. contact info) at the API/query layer, not just UI hiding
 
-## 6. Open decisions to revisit later
+## 7. Open decisions to revisit later
 
 - **Multi-tenancy approach:** shared database with a `school_id` column on every table (simpler, cheaper, recommended for MVP) vs. schema-per-tenant or database-per-tenant (stronger isolation, more ops overhead) — start shared, revisit if a customer needs stronger isolation guarantees.
 - **Domains:** subdomain per school for both the admin app and public website (e.g. `schoolname.yourapp.com`) for MVP; custom domain support (`www.actualschool.com`) as a later/premium feature.
@@ -102,6 +146,6 @@ Each phase should end with something usable end-to-end (not just backend) — e.
 - Notification channel: email only, or SMS too (adds cost/complexity)?
 - Report card format/template — school-specific grading scale (letter grades vs percentages vs GPA)?
 
-## 7. Next step
+## 8. Next step
 
 Once this plan is confirmed, the next session should scaffold Phase 0 (tenancy model + auth + project setup) — no schema or code changes should happen before that's explicitly kicked off.
