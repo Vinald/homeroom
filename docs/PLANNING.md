@@ -1,5 +1,7 @@
 # School Management System — Project Plan
 
+See also: [`BENCHMARKING.md`](./BENCHMARKING.md) (competitive research) and [`USER_SCENARIOS.md`](./USER_SCENARIOS.md) (persona scenarios) — both feed into the roadmap and open decisions below.
+
 ## 1. Overview
 
 - **Scope:** Multi-tenant SaaS — one platform serving many schools as customers, each school's data isolated from the others. Each school also gets a public-facing school website as part of the package.
@@ -143,8 +145,11 @@ Each phase should end with something usable end-to-end (not just backend) — e.
 - **Website customization depth:** fixed template with configurable content/branding (logo, colors, text) for MVP vs. a full drag-and-drop site builder — recommend fixed template first.
 - **Pricing model:** flat fee per school vs. per-student pricing vs. tiered plans — not yet decided.
 - Multiple academic years/history retention — how far back do we need old records visible?
-- Notification channel: email only, or SMS too (adds cost/complexity)?
+- Notification channel: email only, or SMS too (adds cost/complexity)? Sharper now that parent absence/fee alerts are a named scenario in `USER_SCENARIOS.md`, not just a nice-to-have.
 - Report card format/template — school-specific grading scale (letter grades vs percentages vs GPA)?
+- **Parent portal timing:** currently Phase 7, but competitor benchmarking shows parent visibility is a headline feature for nearly every rival product — worth deciding whether to pull it earlier (see `BENCHMARKING.md` gap #6, `USER_SCENARIOS.md` open questions).
+- **CSV roster import:** not yet scoped into any phase; data-migration friction is a top competitor complaint — needs a home, likely Phase 1 or Phase 6.
+- **Student fee visibility:** does the student role see fee/payment status, or is that parent-only?
 
 ## 8. Next step
 
