@@ -2,48 +2,57 @@
 
 ## 1. Overview
 
-- **Scope:** Single school (not multi-tenant SaaS).
+- **Scope:** Multi-tenant SaaS — one platform serving many schools as customers, each school's data isolated from the others. Each school also gets a public-facing school website as part of the package.
 - **Builder:** Solo, casual pace — no hard deadline.
-- **MVP goal:** Students, classes & attendance + grades/report cards + fees/payments, all in v1.
-- **Recommended stack:** Next.js (App Router, TypeScript) + Supabase (Postgres, Auth, Storage), Tailwind + shadcn/ui, deployed on Vercel.
-  - Why: single codebase for frontend + backend, Postgres row-level security maps naturally onto role-based access (admin/teacher/student/parent), managed auth avoids building your own, and it's fast for a solo builder to iterate on.
+- **MVP goal:** Students, classes & attendance + grades/report cards + fees/payments, all in v1, scoped per-school.
+- **Stack:**
+  - **Backend:** Django + Django REST Framework, PostgreSQL.
+    - Why: this is CRUD/admin-heavy work (student records, grades, fees) — Django's built-in admin, ORM, and auth save a lot of hand-rolled plumbing, and it's proven at production scale. Chosen over FastAPI (less batteries-included for auth/admin) and Spring Boot (slower dev velocity for a solo builder), given prior experience with Django.
+  - **Frontend:** Next.js (TypeScript, App Router), Tailwind + shadcn/ui, TanStack Query for data fetching against the Django API.
+    - Why: role-based portals (admin/teacher/student/parent) via routing, and it can also host each school's public marketing/website pages — one framework for both the app and the public site.
+  - **Deployment:** Vercel (frontend), a managed Postgres + app host for the Django backend (e.g. Railway/Render — decide when we get there).
 
 ## 2. Roles & access
 
 | Role | Can do |
 |---|---|
-| Admin | Full CRUD on students, teachers, classes, fees; view all records/reports |
+| Platform admin *(you)* | Manage tenant (school) accounts, subscriptions, platform-wide settings |
+| School admin | Full CRUD on students, teachers, classes, fees, website content — scoped to their school |
 | Teacher | Manage attendance & grades for their assigned classes; view their students |
 | Student | View own attendance, grades, report card, fee status |
-| Parent *(phase 2, optional)* | View their child's attendance, grades, fee status |
+| Parent *(later phase, optional)* | View their child's attendance, grades, fee status |
 
-Enforce this with Postgres Row-Level Security (RLS) policies per role rather than only in application code.
+Every school-scoped model carries a `school_id` (tenant) foreign key, and access control must enforce **both** role permissions **and** tenant isolation — a school admin or teacher must never be able to see another school's data, enforced at the query layer (not just hidden in the UI).
 
 ## 3. Core domain model (conceptual, not schema yet)
 
-- **People:** users (auth identity), profiles (admin/teacher/student/parent), students, teachers
+- **Tenancy:** schools (tenant), subscription/plan info per school
+- **People:** users (auth identity), profiles (platform admin/school admin/teacher/student/parent), students, teachers — all scoped to a school except platform admin
 - **Academic structure:** academic_years, classes (e.g. "Grade 9"), sections (e.g. "9-A"), subjects, class_subject_teacher assignments
 - **Enrollment:** which student is in which class/section for which academic year
 - **Attendance:** daily attendance records per student per class session
 - **Assessment:** exams/assessments, grade entries per student per subject per exam, computed report cards
-- **Finance:** fee_structures (per class/term), invoices per student, payments against invoices
+- **Finance (school-internal):** fee_structures (per class/term), invoices per student, payments against invoices
+- **School website:** per-school site settings (name, logo, theme/colors, domain/subdomain), pages (home/about/admissions/contact), announcements/news posts, media/gallery
+- **Billing (platform-level):** subscription plans, per-school billing status — separate from the school-internal fees module above
 
 ## 4. Roadmap (phased milestones)
 
 ### Phase 0 — Foundations
-- Set up Next.js project, Supabase project, repo structure, env config
-- Auth: admin/teacher/student login (email/password to start)
+- Django + DRF backend scaffold, Next.js frontend scaffold, repo structure, env config
+- Core tenancy model: school as a first-class entity, every school-scoped table carries `school_id`
+- Auth: platform admin / school admin / teacher / student login
 - Base layout, role-based routing/dashboards (empty shells)
 
 ### Phase 1 — People & academic structure
-- Admin CRUD: students, teachers, classes, sections, subjects
+- School admin CRUD: students, teachers, classes, sections, subjects
 - Enrollment: assign students to class/section per academic year
 - Assign teachers to subjects/classes
 
 ### Phase 2 — Attendance
 - Teacher: take daily attendance for their class
 - Student: view own attendance history
-- Admin: view/edit attendance, basic attendance reports (e.g. % present)
+- School admin: view/edit attendance, basic attendance reports (e.g. % present)
 
 ### Phase 3 — Grades & report cards
 - Define exams/assessments per term
@@ -54,9 +63,20 @@ Enforce this with Postgres Row-Level Security (RLS) policies per role rather tha
 - Define fee structures per class/term
 - Generate invoices per student
 - Record payments, track outstanding balance
-- Admin: fee collection reports
+- School admin: fee collection reports
 
-### Phase 5 — Polish & extras
+### Phase 5 — Public school website
+- Per-school site settings: name, logo, theme colors, subdomain (e.g. `schoolname.yourapp.com`)
+- Editable pages: home, about, admissions/contact
+- Announcements/news feed, media/photo gallery
+- This is a sales differentiator — revisit whether to pull it earlier once Phase 0's tenancy model exists
+
+### Phase 6 — Tenant onboarding & platform billing
+- Self-serve (or admin-assisted) school signup flow
+- Subscription plans, payment integration (e.g. Stripe) for platform billing — distinct from the school's own fee-collection module in Phase 4
+- Plan limits/tiers if applicable (e.g. student count caps per tier)
+
+### Phase 7 — Polish & extras
 - Dashboards with real summaries (attendance %, fee collection, grade averages)
 - Notifications (e.g. absence alerts, fee due reminders) — email to start
 - Parent portal (read-only view of their child's data)
@@ -66,18 +86,22 @@ Each phase should end with something usable end-to-end (not just backend) — e.
 
 ## 5. Non-functional considerations
 
+- **Tenant isolation:** every query scoped to `school_id`; consider a shared-DB-with-tenant-column approach for MVP (see open decisions) but enforce isolation centrally (e.g. DRF permission/queryset base classes), not per-view
 - **Data integrity:** one academic year/class/section per student per term — avoid double-enrollment
 - **Auditability:** who edited attendance/grades and when (simple updated_by/updated_at is enough for v1)
-- **Backups:** rely on Supabase's managed Postgres backups; note the plan tier's retention
-- **Privacy:** student data is sensitive — restrict admin-only fields (e.g. contact info) via RLS, not just UI hiding
+- **Backups:** managed Postgres backups; confirm retention on whatever host is chosen
+- **Privacy:** student data is sensitive — restrict admin-only fields (e.g. contact info) at the API/query layer, not just UI hiding
 
 ## 6. Open decisions to revisit later
 
+- **Multi-tenancy approach:** shared database with a `school_id` column on every table (simpler, cheaper, recommended for MVP) vs. schema-per-tenant or database-per-tenant (stronger isolation, more ops overhead) — start shared, revisit if a customer needs stronger isolation guarantees.
+- **Domains:** subdomain per school for both the admin app and public website (e.g. `schoolname.yourapp.com`) for MVP; custom domain support (`www.actualschool.com`) as a later/premium feature.
+- **Website customization depth:** fixed template with configurable content/branding (logo, colors, text) for MVP vs. a full drag-and-drop site builder — recommend fixed template first.
+- **Pricing model:** flat fee per school vs. per-student pricing vs. tiered plans — not yet decided.
 - Multiple academic years/history retention — how far back do we need old records visible?
-- Parent portal: build in Phase 5 or skip entirely for v1?
 - Notification channel: email only, or SMS too (adds cost/complexity)?
 - Report card format/template — school-specific grading scale (letter grades vs percentages vs GPA)?
 
 ## 7. Next step
 
-Once this plan is confirmed, the next session should scaffold Phase 0 (project setup + auth) — no schema or code changes should happen before that's explicitly kicked off.
+Once this plan is confirmed, the next session should scaffold Phase 0 (tenancy model + auth + project setup) — no schema or code changes should happen before that's explicitly kicked off.
