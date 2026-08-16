@@ -1,6 +1,6 @@
 # School Management System — Project Plan
 
-See also: [`BENCHMARKING.md`](./BENCHMARKING.md) (competitive research) and [`USER_SCENARIOS.md`](./USER_SCENARIOS.md) (persona scenarios) — both feed into the roadmap and open decisions below.
+See also: [`BENCHMARKING.md`](./BENCHMARKING.md) (competitive research), [`USER_SCENARIOS.md`](./USER_SCENARIOS.md) (persona scenarios), and [`TECHNICAL_DESIGN.md`](./TECHNICAL_DESIGN.md) (detailed project structure, DB schema, Django apps, and API endpoints) — all feed into the roadmap and open decisions below.
 
 ## 1. Overview
 
