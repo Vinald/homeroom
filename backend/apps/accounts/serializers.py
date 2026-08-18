@@ -1,11 +1,7 @@
-from django.utils.crypto import get_random_string
 from rest_framework import serializers
 
 from .models import StudentProfile, TeacherProfile, User
-
-
-def _generate_temp_password() -> str:
-    return get_random_string(12)
+from .utils import generate_temp_password, generate_unique_email
 
 
 class CurrentUserSerializer(serializers.ModelSerializer):
@@ -41,7 +37,7 @@ class _PersonSerializer(serializers.ModelSerializer):
     """
 
     user_id = serializers.IntegerField(source="user.id", read_only=True)
-    email = serializers.EmailField(source="user.email")
+    email = serializers.EmailField(source="user.email", required=False, allow_blank=True)
     first_name = serializers.CharField(source="user.first_name", required=False, allow_blank=True)
     last_name = serializers.CharField(source="user.last_name", required=False, allow_blank=True)
     is_active = serializers.BooleanField(source="user.is_active", required=False)
@@ -53,6 +49,8 @@ class _PersonSerializer(serializers.ModelSerializer):
         return getattr(obj, "_temporary_password", None)
 
     def validate_email(self, value):
+        if not value:
+            return value
         qs = User.objects.filter(email=value)
         if self.instance is not None:
             qs = qs.exclude(pk=self.instance.user_id)
@@ -63,14 +61,17 @@ class _PersonSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         user_data = validated_data.pop("user")
         school = self.context["school"]
-        password = _generate_temp_password()
+        first_name = user_data.get("first_name", "")
+        last_name = user_data.get("last_name", "")
+        email = user_data.get("email") or generate_unique_email(first_name, last_name, school)
+        password = generate_temp_password()
         user = User.objects.create_user(
-            email=user_data["email"],
+            email=email,
             password=password,
             role=self.role,
             school=school,
-            first_name=user_data.get("first_name", ""),
-            last_name=user_data.get("last_name", ""),
+            first_name=first_name,
+            last_name=last_name,
         )
         profile = self.Meta.model.objects.create(user=user, school=school, **validated_data)
         profile._temporary_password = password
