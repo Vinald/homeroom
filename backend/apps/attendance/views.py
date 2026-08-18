@@ -6,20 +6,13 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 
 from apps.academics.models import Enrollment, Section
+from apps.academics.services import teacher_section_ids
 from apps.accounts.models import StudentProfile
 from apps.core.viewsets import TenantScopedModelViewSet
 
 from .models import AttendanceRecord
 from .permissions import AttendancePermission
 from .serializers import AttendanceRecordSerializer, BulkAttendanceSerializer
-
-
-def _teacher_section_ids(user):
-    """Sections a teacher is assigned to, either as homeroom or subject teacher."""
-    teacher_profile = user.teacher_profile
-    homeroom = Section.objects.filter(homeroom_teacher=teacher_profile).values_list("id", flat=True)
-    subject = Section.objects.filter(subject_teachers__teacher=teacher_profile).values_list("id", flat=True)
-    return set(homeroom) | set(subject)
 
 
 class AttendanceViewSet(TenantScopedModelViewSet):
@@ -32,7 +25,7 @@ class AttendanceViewSet(TenantScopedModelViewSet):
         user = self.request.user
 
         if user.role == user.Role.TEACHER:
-            qs = qs.filter(section_id__in=_teacher_section_ids(user))
+            qs = qs.filter(section_id__in=teacher_section_ids(user))
         elif user.role == user.Role.STUDENT:
             qs = qs.filter(student__user=user)
 
@@ -47,7 +40,7 @@ class AttendanceViewSet(TenantScopedModelViewSet):
     def perform_create(self, serializer):
         user = self.request.user
         section = serializer.validated_data["section"]
-        if user.role == user.Role.TEACHER and section.id not in _teacher_section_ids(user):
+        if user.role == user.Role.TEACHER and section.id not in teacher_section_ids(user):
             raise PermissionDenied("You are not assigned to this section.")
         school_id = section.school_id if user.role == user.Role.PLATFORM_ADMIN else user.school_id
         serializer.save(school_id=school_id, marked_by=user)
@@ -67,7 +60,7 @@ class AttendanceViewSet(TenantScopedModelViewSet):
         user = request.user
         if user.role != user.Role.PLATFORM_ADMIN and section.school_id != user.school_id:
             raise PermissionDenied("That section is not in your school.")
-        if user.role == user.Role.TEACHER and section.id not in _teacher_section_ids(user):
+        if user.role == user.Role.TEACHER and section.id not in teacher_section_ids(user):
             raise PermissionDenied("You are not assigned to this section.")
 
         results = []
@@ -115,7 +108,7 @@ class AttendanceViewSet(TenantScopedModelViewSet):
             raise PermissionDenied("Not available to students.")
         if user.role != user.Role.PLATFORM_ADMIN and section.school_id != user.school_id:
             raise PermissionDenied("That section is not in your school.")
-        if user.role == user.Role.TEACHER and section.id not in _teacher_section_ids(user):
+        if user.role == user.Role.TEACHER and section.id not in teacher_section_ids(user):
             raise PermissionDenied("You are not assigned to this section.")
 
         enrollments = Enrollment.objects.filter(
@@ -137,54 +130,3 @@ class AttendanceViewSet(TenantScopedModelViewSet):
                 }
             )
         return Response(report)
-
-    @action(detail=False, methods=["get"], url_path="my-sections")
-    def my_sections(self, request):
-        """
-        Sections the current user can take/view attendance for: a teacher's
-        own assignments, or every section in the school for admins.
-        """
-        user = request.user
-        if user.role == user.Role.STUDENT:
-            raise PermissionDenied("Not available to students.")
-
-        if user.role == user.Role.TEACHER:
-            sections = Section.objects.filter(id__in=_teacher_section_ids(user))
-        elif user.role == user.Role.PLATFORM_ADMIN:
-            school_id = request.query_params.get("school")
-            sections = Section.objects.filter(school_id=school_id) if school_id else Section.objects.none()
-        else:
-            sections = Section.objects.filter(school_id=user.school_id)
-
-        sections = sections.select_related("school_class")
-        return Response(
-            [
-                {"id": s.id, "name": str(s), "school_class": s.school_class.name}
-                for s in sections
-            ]
-        )
-
-    @action(detail=False, methods=["get"], url_path=r"section/(?P<section_id>\d+)/roster")
-    def roster(self, request, section_id=None):
-        section = get_object_or_404(Section, pk=section_id)
-        user = request.user
-        if user.role == user.Role.STUDENT:
-            raise PermissionDenied("Not available to students.")
-        if user.role != user.Role.PLATFORM_ADMIN and section.school_id != user.school_id:
-            raise PermissionDenied("That section is not in your school.")
-        if user.role == user.Role.TEACHER and section.id not in _teacher_section_ids(user):
-            raise PermissionDenied("You are not assigned to this section.")
-
-        enrollments = Enrollment.objects.filter(
-            section=section, status=Enrollment.Status.ACTIVE
-        ).select_related("student__user")
-        return Response(
-            [
-                {
-                    "student_id": e.student_id,
-                    "name": f"{e.student.user.first_name} {e.student.user.last_name}",
-                    "admission_no": e.student.admission_no,
-                }
-                for e in enrollments
-            ]
-        )
