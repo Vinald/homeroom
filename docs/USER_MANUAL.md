@@ -42,8 +42,13 @@ Log in at `/login` — you land on `/school-admin`, a dashboard showing counts o
 - **`/school-admin/attendance`** — pick a section, see each enrolled student's present-day count, total days, and attendance %.
 - **`/school-admin/exams`** — add an exam (academic year, name, term, start/end date). Do this before teachers try to enter grades for it — the exam has to exist first.
 - **`/school-admin/fees`** — add a fee structure (academic year, amount, due date; leave class blank for a school-wide fee), then click **Generate invoices** on it to create one invoice per actively-enrolled student it applies to (safe to click again later — it only creates invoices for students who don't already have one). Below that, pick a fee structure to see who's paid, who hasn't, and record a payment right in the table for anyone not fully paid yet.
+- **`/school-admin/website`** — edit your public school website: site settings (tagline, contact email/phone, address, Facebook/Instagram links), add pages (About, Admissions, etc. — each has a **Publish**/**Unpublish** toggle; only published ones are visible to the public), and announcements (same publish toggle). Click **Preview public site** at the top to see it live.
 
 The same actions are available directly via the API if you'd rather script something (e.g. a larger CSV import) — see `TECHNICAL_DESIGN.md` for the full endpoint list, all under `/api/v1/`.
+
+## Your school's public website
+
+Every school gets a public website automatically — visible to anyone, no login needed. For now it's served at `/site/<your-school's-subdomain>` (e.g. `/site/greenwood`); moving this to a real subdomain like `greenwood.vxnald.com` is a deployment-time step, not something you configure per school. It shows your school's name, logo, and tagline, a nav built from whatever pages you've published, your latest announcements, and a footer with your contact info and social links — all editable from `/school-admin/website` above.
 
 ## Teacher
 

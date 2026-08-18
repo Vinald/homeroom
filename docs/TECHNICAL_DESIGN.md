@@ -165,16 +165,19 @@ All under `/api/v1/`. Auth via JWT (access + refresh); every non-public endpoint
 - `GET /finance/reports/collection/?fee_structure=<id>` — per-student due/paid/status rows plus totals, for a school admin
 - Access (`FinancePermission`): admins full access, scoped to their school. Students read-only, own invoices/payments only. No teacher access — no scenario in `USER_SCENARIOS.md` needs it.
 
-### Website — authenticated (school_admin manages own site)
-- `GET/PATCH /website/settings/`
+### Website — authenticated (school_admin manages own site; `IsSchoolAdminOrPlatformAdmin`)
+- `GET/PATCH /website/settings/` — one row per school, created automatically on first access (no explicit create step)
 - `GET/POST/PATCH/DELETE /website/pages/`
 - `GET/POST/PATCH/DELETE /website/announcements/`
-- `GET/POST/DELETE /website/media/`
+- `GET/POST/PATCH/DELETE /website/media/`
 
-### Website — public (unauthenticated, read-only, resolved by subdomain)
-- `GET /public/{school_slug}/site/`
-- `GET /public/{school_slug}/pages/{slug}/`
-- `GET /public/{school_slug}/announcements/`
+### Website — public (unauthenticated, `AllowAny`, resolved by school subdomain in the URL path)
+- `GET /public/{school_slug}/site/` — school identity (name, logo, theme colors) + site settings, 404 if the school doesn't exist or is inactive
+- `GET /public/{school_slug}/pages/` — published pages only, for building site nav
+- `GET /public/{school_slug}/pages/{slug}/` — one published page's content, 404 if unpublished or missing
+- `GET /public/{school_slug}/announcements/` — published announcements only
+- `GET /public/{school_slug}/media/` — the school's media/gallery items
+- Frontend note: real subdomain routing (`schoolname.vxnald.com`) is a deployment-time reverse-proxy/DNS concern (see `PLANNING.md`'s open decisions) — for now the frontend serves the public site path-based at `/site/{school_slug}` and `/site/{school_slug}/{page_slug}`, hitting the same subdomain-agnostic public API. Switching to real subdomains later only touches routing, not this API.
 
 ## 5. Open questions carried from this design
 

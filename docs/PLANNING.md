@@ -142,8 +142,8 @@ Each phase should end with something usable end-to-end (not just backend) — e.
 ## 7. Open decisions to revisit later
 
 - **Multi-tenancy approach:** shared database with a `school_id` column on every table (simpler, cheaper, recommended for MVP) vs. schema-per-tenant or database-per-tenant (stronger isolation, more ops overhead) — start shared, revisit if a customer needs stronger isolation guarantees.
-- **Domains:** subdomain per school for both the admin app and public website (e.g. `schoolname.yourapp.com`) for MVP; custom domain support (`www.actualschool.com`) as a later/premium feature.
-- **Website customization depth:** fixed template with configurable content/branding (logo, colors, text) for MVP vs. a full drag-and-drop site builder — recommend fixed template first.
+- **Domains:** partially resolved in Phase 5 — the public website API is already subdomain-agnostic (resolves by `school_slug` regardless of how the request arrives), but the frontend currently serves it path-based (`/site/{slug}`) rather than via a real subdomain, since `schoolname.vxnald.com` routing needs a reverse proxy/wildcard DNS at deploy time. Switching later is a routing change only, not a rebuild. Custom domain support (`www.actualschool.com`) still a later/premium feature.
+- **Website customization depth:** fixed template with configurable content/branding shipped in Phase 5 (logo/colors come from `School`, tagline/contact/social from `SiteSettings`, content from `Page`) — a full drag-and-drop site builder remains out of scope, as recommended here originally.
 - **Pricing model:** flat fee per school vs. per-student pricing vs. tiered plans — not yet decided.
 - Multiple academic years/history retention — how far back do we need old records visible?
 - Notification channel: email only, or SMS too (adds cost/complexity)? Sharper now that parent absence/fee alerts are a named scenario in `USER_SCENARIOS.md`, not just a nice-to-have.
@@ -154,4 +154,4 @@ Each phase should end with something usable end-to-end (not just backend) — e.
 
 ## 8. Next step
 
-Phases 0–4 (foundations, people & academic structure, attendance, grades & report cards, fees & payments) are all built and verified end-to-end — see `PHASE0_CHECKLIST.md` through `PHASE4_CHECKLIST.md`. Phase 5 (public school website) is next — flagged back in the roadmap as the phase most worth pulling earlier since it's a sales differentiator; worth revisiting that call now that Phases 0–4 give a real product to sell alongside it.
+Phases 0–5 (foundations, people & academic structure, attendance, grades & report cards, fees & payments, public school website) are all built and verified end-to-end — see `PHASE0_CHECKLIST.md` through `PHASE5_CHECKLIST.md`. Phase 6 (tenant onboarding & platform billing) is next.
