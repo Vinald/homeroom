@@ -13,8 +13,9 @@ async function request<T>(
   options: RequestInit & { auth?: boolean } = {}
 ): Promise<T> {
   const { auth = true, headers, ...rest } = options;
+  const isFormData = rest.body instanceof FormData;
   const finalHeaders: Record<string, string> = {
-    "Content-Type": "application/json",
+    ...(isFormData ? {} : { "Content-Type": "application/json" }),
     ...(headers as Record<string, string>),
   };
 
@@ -55,6 +56,21 @@ export function setTokens(access: string, refresh: string) {
 export function clearTokens() {
   localStorage.removeItem(ACCESS_TOKEN_KEY);
   localStorage.removeItem(REFRESH_TOKEN_KEY);
+}
+
+export function errorMessage(err: unknown): string {
+  if (!(err instanceof ApiError)) return "Something went wrong.";
+  try {
+    const parsed = JSON.parse(err.message);
+    if (typeof parsed === "object" && parsed !== null) {
+      return Object.entries(parsed)
+        .map(([field, msgs]) => `${field}: ${Array.isArray(msgs) ? msgs.join(", ") : msgs}`)
+        .join("; ");
+    }
+  } catch {
+    // err.message wasn't JSON (e.g. it was already a `detail` string) — fall through.
+  }
+  return err.message;
 }
 
 export const apiClient = { request };
