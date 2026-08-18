@@ -16,6 +16,7 @@ const NAV_LINKS: Record<string, { href: string; label: string }[]> = {
     { href: "/school-admin/classes", label: "Classes" },
     { href: "/school-admin/subjects", label: "Subjects" },
     { href: "/school-admin/enrollments", label: "Enrollments" },
+    { href: "/school-admin/attendance", label: "Attendance" },
   ],
 };
 
