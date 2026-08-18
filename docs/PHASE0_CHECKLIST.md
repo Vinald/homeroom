@@ -1,0 +1,31 @@
+# Phase 0 Build Checklist
+
+Working checklist for the current build session (Phase 0 — Foundations, per `PLANNING.md`). Updated as we go; check items off in place rather than rewriting the file.
+
+Everything backend runs in Docker from the start (Postgres + Django), per your instruction — no host-installed Postgres dependency.
+
+## Backend
+- [x] `backend/` initialized with `uv`, Django + DRF + SimpleJWT + psycopg + cors-headers + django-environ installed
+- [x] Django project `config` created
+- [x] Apps scaffolded: `core`, `tenants`, `accounts`
+- [x] `backend/Dockerfile`
+- [ ] `docker-compose.yml` (db + backend services)
+- [ ] `.env.example` + `backend/.env` (gitignored) for DB creds/secrets
+- [ ] Settings split (`config/settings/base.py`, `dev.py`, `prod.py`), env-driven DB config, CORS, DRF + JWT defaults
+- [ ] `core`: `TenantScopedModel` abstract base + audit mixin
+- [ ] `tenants`: `School` model
+- [ ] `accounts`: custom `User` model (role + school FK) + `TeacherProfile`/`StudentProfile`/`ParentProfile`, set as `AUTH_USER_MODEL`
+- [ ] Migrations created and run inside the `backend` container
+- [ ] Platform admin superuser created
+- [ ] `docker compose up` brings up `db` + `backend`; Django admin reachable at `localhost:8000/admin/`
+
+## Frontend
+- [ ] `frontend/` scaffolded with Next.js (TypeScript, App Router, Tailwind) via `pnpm create next-app`
+- [ ] `frontend/Dockerfile` + `docker-compose.yml` service
+- [ ] Base route groups: `(auth)` login page, `(dashboard)` empty role-based shells
+- [ ] API client (`lib/api-client.ts`) pointed at the backend container
+- [ ] `docker compose up` brings up `db` + `backend` + `frontend` together
+
+## Wrap-up
+- [ ] Commit incrementally, one-line messages, no co-author trailer (as established)
+- [ ] Update this checklist's boxes and `PLANNING.md`'s "Next step" once Phase 0 is fully done
