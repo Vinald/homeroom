@@ -9,15 +9,16 @@ Everything backend runs in Docker from the start (Postgres + Django), per your i
 - [x] Django project `config` created
 - [x] Apps scaffolded: `core`, `tenants`, `accounts`
 - [x] `backend/Dockerfile`
-- [ ] `docker-compose.yml` (db + backend services)
-- [ ] `.env.example` + `backend/.env` (gitignored) for DB creds/secrets
-- [ ] Settings split (`config/settings/base.py`, `dev.py`, `prod.py`), env-driven DB config, CORS, DRF + JWT defaults
-- [ ] `core`: `TenantScopedModel` abstract base + audit mixin
-- [ ] `tenants`: `School` model
-- [ ] `accounts`: custom `User` model (role + school FK) + `TeacherProfile`/`StudentProfile`/`ParentProfile`, set as `AUTH_USER_MODEL`
-- [ ] Migrations created and run inside the `backend` container
-- [ ] Platform admin superuser created
-- [ ] `docker compose up` brings up `db` + `backend`; Django admin reachable at `localhost:8000/admin/`
+- [x] `docker-compose.yml` (db + backend services)
+- [x] `.env.example` + `backend/.env` (gitignored) for DB creds/secrets
+- [x] Settings split (`config/settings/base.py`, `dev.py`, `prod.py`), env-driven DB config, CORS, DRF + JWT defaults
+- [x] `core`: `TenantScopedModel` abstract base + audit mixin
+- [x] `tenants`: `School` model
+- [x] `accounts`: custom `User` model (role + school FK) + `TeacherProfile`/`StudentProfile`/`ParentProfile`, set as `AUTH_USER_MODEL`
+- [x] Migrations created and run inside the `backend` container
+- [x] Platform admin superuser created
+- [x] `docker compose up` brings up `db` + `backend`; Django admin reachable at `localhost:8000/admin/`
+- [x] Auth endpoints verified end-to-end: `POST /auth/login/`, `GET /auth/me/` (login → token → `/me/` tested with curl)
 
 ## Frontend
 - [ ] `frontend/` scaffolded with Next.js (TypeScript, App Router, Tailwind) via `pnpm create next-app`

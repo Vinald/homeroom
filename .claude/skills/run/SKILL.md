@@ -28,5 +28,6 @@ Whenever a meaningful build step lands (a model added, a service wired up, a rea
 
 1. Append a short, human-readable entry to `docs/BUILD_LOG.md` — what was built, why, and any decision made along the way (e.g. "switched to Docker-first Postgres instead of a host install because..."). Write it so someone with no memory of this session can follow the story by reading top to bottom. Don't batch this up for later — write it as you go.
 2. Check off the relevant box in the current phase checklist (`docs/PHASE0_CHECKLIST.md` for now; a new one per phase after that).
+3. If the change adds or changes something an end user (any role) can actually do, update `docs/USER_MANUAL.md`'s relevant section — replace its "coming later" placeholder with real how-to content once the feature is real. Don't write manual content for features that don't exist yet.
 
 This is what keeps the build legible to a future session or the user without having to re-derive it from `git log`.
