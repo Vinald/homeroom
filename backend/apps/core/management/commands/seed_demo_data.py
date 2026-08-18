@@ -4,6 +4,7 @@ from django.core.management.base import BaseCommand
 
 from apps.academics.models import AcademicYear, ClassSubjectTeacher, Enrollment, SchoolClass, Section, Subject
 from apps.accounts.models import ParentProfile, StudentProfile, TeacherProfile, User
+from apps.billing.models import Plan, Subscription
 from apps.tenants.models import School
 
 DEMO_PASSWORD = "password123"
@@ -28,21 +29,29 @@ class Command(BaseCommand):
             subdomain="greenwood",
             teacher_count=2,
             student_count=3,
+            plan_slug="growth",
         )
         self._seed_school(
             name="Riverside Academy",
             subdomain="riverside",
             teacher_count=1,
             student_count=2,
+            plan_slug="starter",
         )
 
         self.stdout.write(self.style.SUCCESS(f"\nDone. Demo password for every seeded account: {DEMO_PASSWORD}"))
 
-    def _seed_school(self, *, name, subdomain, teacher_count, student_count):
+    def _seed_school(self, *, name, subdomain, teacher_count, student_count, plan_slug):
         school, created = School.objects.get_or_create(
             subdomain=subdomain, defaults={"name": name}
         )
         self._log(created, "school", school.name)
+
+        plan = Plan.objects.get(slug=plan_slug)
+        subscription, created = Subscription.objects.get_or_create(
+            school=school, defaults={"plan": plan, "status": Subscription.Status.ACTIVE}
+        )
+        self._log(created, "subscription", f"{school.name} -> {plan.name}")
 
         admin_email = f"admin@{subdomain}.edu"
         school_admin, created = User.objects.get_or_create(

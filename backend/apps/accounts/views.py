@@ -81,11 +81,19 @@ class StudentViewSet(SchoolScopedPersonViewSetMixin, TenantScopedModelViewSet):
     queryset = StudentProfile.objects.select_related("user").all()
     serializer_class = StudentSerializer
 
+    def perform_create(self, serializer):
+        from apps.billing.services import enforce_student_limit
+
+        enforce_student_limit(self._resolve_school())
+        serializer.save()
+
     @action(detail=False, methods=["post"], url_path="import")
     def import_csv(self, request):
         upload = request.FILES.get("file")
         if not upload:
             raise ValidationError({"file": "A CSV file upload is required."})
+
+        from apps.billing.services import enforce_student_limit
 
         school = self._resolve_school()
         decoded = io.TextIOWrapper(upload.file, encoding="utf-8")
@@ -93,6 +101,11 @@ class StudentViewSet(SchoolScopedPersonViewSetMixin, TenantScopedModelViewSet):
 
         created, errors = [], []
         for i, row in enumerate(reader, start=2):  # row 1 is the header
+            try:
+                enforce_student_limit(school, additional=1)
+            except ValidationError as exc:
+                errors.append({"row": i, "errors": exc.detail})
+                continue
             serializer = StudentSerializer(
                 data={
                     "email": row.get("email", "").strip(),
