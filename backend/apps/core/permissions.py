@@ -1,4 +1,4 @@
-from rest_framework.permissions import BasePermission
+from rest_framework.permissions import SAFE_METHODS, BasePermission
 
 
 class IsSchoolAdminOrPlatformAdmin(BasePermission):
@@ -13,6 +13,27 @@ class IsSchoolAdminOrPlatformAdmin(BasePermission):
         if not (user and user.is_authenticated):
             return False
         return user.role in (user.Role.SCHOOL_ADMIN, user.Role.PLATFORM_ADMIN)
+
+    def has_object_permission(self, request, view, obj):
+        user = request.user
+        if user.role == user.Role.PLATFORM_ADMIN:
+            return True
+        return getattr(obj, "school_id", None) == user.school_id
+
+
+class SchoolStaffReadOnlyOrAdminWrite(BasePermission):
+    """
+    Admins (platform/school) can read and write. Teachers can read only.
+    Students/parents get no access here — they're handled elsewhere.
+    """
+
+    def has_permission(self, request, view):
+        user = request.user
+        if not (user and user.is_authenticated):
+            return False
+        if request.method in SAFE_METHODS:
+            return user.role in (user.Role.PLATFORM_ADMIN, user.Role.SCHOOL_ADMIN, user.Role.TEACHER)
+        return user.role in (user.Role.PLATFORM_ADMIN, user.Role.SCHOOL_ADMIN)
 
     def has_object_permission(self, request, view, obj):
         user = request.user
