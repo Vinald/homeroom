@@ -27,3 +27,12 @@ yarn-error.log*
 
 # Supabase
 .supabase/
+
+# Python / Django
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+staticfiles/
+media/
+db.sqlite3
