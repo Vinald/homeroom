@@ -154,4 +154,4 @@ Each phase should end with something usable end-to-end (not just backend) — e.
 
 ## 8. Next step
 
-Phase 0 (foundations) and Phase 1 (people & academic structure — backend and frontend) are both done, see `PHASE0_CHECKLIST.md` and `PHASE1_CHECKLIST.md`. Phase 2 (attendance) is next.
+Phases 0–2 (foundations, people & academic structure, attendance) are all done — see `PHASE0_CHECKLIST.md`, `PHASE1_CHECKLIST.md`, `PHASE2_CHECKLIST.md`. Phase 3 (grades & report cards) is next.

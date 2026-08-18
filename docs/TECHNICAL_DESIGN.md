@@ -125,19 +125,23 @@ All under `/api/v1/`. Auth via JWT (access + refresh); every non-public endpoint
 - `GET/POST /schools/{id}/subscription/`
 
 ### People & academics (`accounts`, `academics`) — school_admin
-- `GET/POST /students/`, `GET/PATCH/DELETE /students/{id}/`
-- `POST /students/import/` — CSV roster import (flagged in `PLANNING.md` open decisions)
-- `GET/POST /teachers/`, `GET/PATCH/DELETE /teachers/{id}/`
+- `GET/POST /students/`, `GET/PATCH/DELETE /students/{id}/` — `email` is optional; if omitted it's auto-generated from the name (`first.last@<school-subdomain>.vxnald.local`, deduplicated with a numeric suffix on collision). Creating one returns a one-time `temporary_password`.
+- `POST /students/import/` — CSV roster import (resolved from `PLANNING.md`'s open decisions; landed in Phase 1). Same auto-email behavior on a blank `email` column.
+- `GET/POST /teachers/`, `GET/PATCH/DELETE /teachers/{id}/` — same auto-email/temp-password behavior as students.
 - `GET/POST /classes/`, `GET/POST /classes/{id}/sections/`
 - `GET/POST /subjects/`
 - `POST /sections/{id}/assign-teacher/`
 - `GET/POST /enrollments/`
 
 ### Attendance
-- `GET/POST /attendance/` — filter by section + date
-- `POST /attendance/bulk/` — teacher submits a whole section's attendance in one call
-- `GET /attendance/student/{id}/` — a student's/parent's own history
-- `GET /attendance/reports/section/{id}/` — summary % for a school admin
+- `GET/POST /attendance/`, `GET/PATCH/DELETE /attendance/{id}/` — filter list by `?section=` + `?date=`
+- `POST /attendance/bulk/` — teacher submits a whole section's attendance in one call (upserts per student+date)
+- `GET /attendance/me/` — the current student's own history (no id needed)
+- `GET /attendance/student/{id}/` — a specific student's history, for a teacher/admin
+- `GET /attendance/reports/section/{id}/` — per-student attendance % for a section, for a school admin/teacher
+- `GET /attendance/my-sections/` — sections the current user can take/view attendance for (a teacher's own assignments; every section in the school for admins)
+- `GET /attendance/section/{id}/roster/` — enrolled students for a section, for populating the attendance-taking form
+- Access: platform/school admins — full access, scoped to their school. Teachers — read/write, but only for sections they're assigned to (homeroom or subject). Students — read-only, own records only.
 
 ### Assessments
 - `GET/POST /exams/`

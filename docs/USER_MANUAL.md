@@ -34,21 +34,26 @@ For local development, run `docker compose exec backend python manage.py seed_de
 
 Log in at `/login` — you land on `/school-admin`, a dashboard showing counts of students/teachers/classes/enrollments, each linking to its management page. Everything shown is scoped to your own school automatically.
 
-- **`/school-admin/students`** — add a student (email, name, admission no.) one at a time, or bulk-import via CSV (columns: `email,first_name,last_name,admission_no,date_of_birth,gender`; a bad row doesn't block the good ones — you'll see which rows failed and why). Adding a student shows a one-time temporary password — copy it and share it with them, it won't be shown again (there's no email delivery yet).
-- **`/school-admin/teachers`** — same idea: add a teacher (email, name, phone), get a one-time temporary password.
+- **`/school-admin/students`** — add a student (name, admission no.; email is optional) one at a time, or bulk-import via CSV (columns: `email,first_name,last_name,admission_no,date_of_birth,gender`; a bad row doesn't block the good ones — you'll see which rows failed and why). Leave the email blank and one is generated from the name automatically (e.g. `jane.doe@<your-school>.vxnald.local`, with a number appended if that name's already taken — `jane.doe2@...`). Adding a student shows a one-time temporary password — copy it and share it with them, it won't be shown again (there's no email delivery yet).
+- **`/school-admin/teachers`** — same idea: add a teacher (name, phone; email optional/auto-generated the same way), get a one-time temporary password.
 - **`/school-admin/classes`** — add academic years (e.g. "2026/2027"), add classes within a year (e.g. "Grade 9"), add sections within a class (e.g. "A").
 - **`/school-admin/subjects`** — add subjects (name + short code).
 - **`/school-admin/enrollments`** — enroll a student into a section for an academic year, and assign a teacher to a section's subject. Also lists everyone currently enrolled.
+- **`/school-admin/attendance`** — pick a section, see each enrolled student's present-day count, total days, and attendance %.
 
 The same actions are available directly via the API if you'd rather script something (e.g. a larger CSV import) — see `TECHNICAL_DESIGN.md` for the full endpoint list, all under `/api/v1/`.
 
 ## Teacher
 
-*(Coming with Phase 2 — attendance isn't built yet.)*
+Log in at `/login` — you land on `/teacher`, the attendance-taking page.
+
+1. Pick one of your sections (only sections you're assigned to as homeroom or subject teacher show up) and a date.
+2. The roster loads with everyone's status — pre-filled from that day's saved record if you (or another teacher for that section) already took attendance, otherwise defaulted to Present.
+3. Change anyone's status via the dropdown (Present/Absent/Late/Excused), then **Save attendance**. Re-saving the same day edits it rather than creating a duplicate.
 
 ## Student
 
-*(Coming with Phase 2/3 — nothing to view yet.)*
+Log in at `/login` — you land on `/student`, showing your overall attendance rate and a full day-by-day history with any remarks a teacher left.
 
 ## Parent
 
