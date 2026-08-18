@@ -61,6 +61,9 @@ class SectionViewSet(TenantScopedModelViewSet):
 class SubjectViewSet(TenantScopedModelViewSet):
     queryset = Subject.objects.all()
     serializer_class = SubjectSerializer
+    # Admin-write, but teachers need read access too — they pick a subject
+    # when entering grades (see /teacher/grades). Same shape as ExamViewSet.
+    permission_classes = [SchoolStaffReadOnlyOrAdminWrite]
 
 
 class EnrollmentViewSet(TenantScopedModelViewSet):
