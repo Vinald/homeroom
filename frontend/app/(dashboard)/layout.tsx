@@ -1,14 +1,27 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { logout } from "@/lib/auth";
 import { useCurrentUser } from "@/lib/hooks";
 import { getAccessToken } from "@/lib/api-client";
 
+const NAV_LINKS: Record<string, { href: string; label: string }[]> = {
+  school_admin: [
+    { href: "/school-admin", label: "Overview" },
+    { href: "/school-admin/students", label: "Students" },
+    { href: "/school-admin/teachers", label: "Teachers" },
+    { href: "/school-admin/classes", label: "Classes" },
+    { href: "/school-admin/subjects", label: "Subjects" },
+    { href: "/school-admin/enrollments", label: "Enrollments" },
+  ],
+};
+
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const { data: user, isLoading, isError } = useCurrentUser();
 
   useEffect(() => {
@@ -40,6 +53,23 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           Log out
         </Button>
       </header>
+      {NAV_LINKS[user.role] && (
+        <nav className="flex gap-4 border-b px-6 py-2 text-sm">
+          {NAV_LINKS[user.role].map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className={
+                pathname === link.href
+                  ? "font-medium text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+      )}
       <main className="flex-1 p-6">{children}</main>
     </div>
   );
