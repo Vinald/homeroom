@@ -20,16 +20,44 @@ from .services import section_roster, teacher_section_ids
 
 
 class AcademicYearViewSet(TenantScopedModelViewSet):
+    """
+    Viewset for managing academic years.
+    
+    Parameters:
+        request (HttpRequest): The HTTP request object.
+        
+    Returns:
+        Response: A JSON response containing the list of academic years.
+    """
     queryset = AcademicYear.objects.all()
     serializer_class = AcademicYearSerializer
 
 
 class SchoolClassViewSet(TenantScopedModelViewSet):
+    """
+    Viewset for managing school classes.
+    
+    Parameters:
+        request (HttpRequest): The HTTP request object.
+        
+    Returns:
+        Response: A JSON response containing the list of school classes.
+    """
     queryset = SchoolClass.objects.all()
     serializer_class = SchoolClassSerializer
 
     @action(detail=True, methods=["get", "post"])
     def sections(self, request, pk=None):
+        """
+        Retrieve or create sections for a school class.
+        
+        Parameters:
+            request (HttpRequest): The HTTP request object.
+            pk (int): The ID of the school class.
+            
+        Returns:
+            Response: A JSON response containing the list of sections or a new section.
+        """
         school_class = self.get_object()
         if request.method == "POST":
             serializer = SectionSerializer(
@@ -44,11 +72,30 @@ class SchoolClassViewSet(TenantScopedModelViewSet):
 
 
 class SectionViewSet(TenantScopedModelViewSet):
+    """
+    Viewset for managing sections.
+    
+    Parameters:
+        request (HttpRequest): The HTTP request object.
+        
+    Returns:
+        Response: A JSON response containing the list of sections.
+    """
     queryset = Section.objects.all()
     serializer_class = SectionSerializer
 
     @action(detail=True, methods=["post"], url_path="assign-teacher")
     def assign_teacher(self, request, pk=None):
+        """
+        Assign a teacher to a section.
+        
+        Parameters:
+            request (HttpRequest): The HTTP request object.
+            pk (int): The ID of the section.
+            
+        Returns:
+            Response: A JSON response containing the details of the assigned teacher.
+        """
         section = self.get_object()
         serializer = ClassSubjectTeacherSerializer(
             data={**request.data, "section": section.id}
@@ -59,6 +106,15 @@ class SectionViewSet(TenantScopedModelViewSet):
 
 
 class SubjectViewSet(TenantScopedModelViewSet):
+    """
+    Viewset for managing subjects.
+    
+    Parameters:
+        request (HttpRequest): The HTTP request object.
+        
+    Returns:
+        Response: A JSON response containing the list of subjects.
+    """
     queryset = Subject.objects.all()
     serializer_class = SubjectSerializer
     # Admin-write, but teachers need read access too — they pick a subject
@@ -67,11 +123,29 @@ class SubjectViewSet(TenantScopedModelViewSet):
 
 
 class EnrollmentViewSet(TenantScopedModelViewSet):
+    """
+    Viewset for managing enrollments.
+    
+    Parameters:
+        request (HttpRequest): The HTTP request object.
+        
+    Returns:
+        Response: A JSON response containing the list of enrollments.
+    """
     queryset = Enrollment.objects.all()
     serializer_class = EnrollmentSerializer
 
 
 class ClassSubjectTeacherViewSet(TenantScopedModelViewSet):
+    """
+    Viewset for managing class subject teachers.
+    
+    Parameters:
+        request (HttpRequest): The HTTP request object.
+        
+    Returns:
+        Response: A JSON response containing the list of class subject teachers.
+    """
     queryset = ClassSubjectTeacher.objects.all()
     serializer_class = ClassSubjectTeacherSerializer
 
@@ -81,8 +155,13 @@ class MySectionsView(APIView):
     Sections the current user can act on (take attendance, enter grades,
     etc): a teacher's own assignments, or every section in the school for
     admins. Shared by any teacher-facing feature that needs "my classes".
+    
+    Parameters:
+        request (HttpRequest): The HTTP request object.
+        
+    Returns:
+        Response: A JSON response containing the list of sections.
     """
-
     permission_classes = [SchoolStaffReadOnlyOrAdminWrite]
 
     def get(self, request):
@@ -102,8 +181,16 @@ class MySectionsView(APIView):
 
 
 class SectionRosterView(APIView):
-    """Enrolled students for a section, for building attendance/grade-entry rosters."""
-
+    """
+    Enrolled students for a section, for building attendance/grade-entry rosters.
+    
+    Parameters:
+        request (HttpRequest): The HTTP request object.
+        section_id (int): The ID of the section.
+        
+    Returns:
+        Response: A JSON response containing the list of enrolled students.
+    """
     permission_classes = [SchoolStaffReadOnlyOrAdminWrite]
 
     def get(self, request, section_id):
