@@ -1,3 +1,5 @@
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
@@ -6,6 +8,7 @@ from apps.accounts.urls import auth_urlpatterns, people_urlpatterns
 from apps.assessments.urls import urlpatterns as assessments_urlpatterns
 from apps.attendance.urls import urlpatterns as attendance_urlpatterns
 from apps.finance.urls import urlpatterns as finance_urlpatterns
+from apps.website.urls import urlpatterns as website_urlpatterns
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -15,4 +18,8 @@ urlpatterns = [
     path("api/v1/", include(attendance_urlpatterns)),
     path("api/v1/", include(assessments_urlpatterns)),
     path("api/v1/", include(finance_urlpatterns)),
+    path("api/v1/", include(website_urlpatterns)),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
