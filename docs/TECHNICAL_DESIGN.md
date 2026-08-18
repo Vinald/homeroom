@@ -129,7 +129,7 @@ All under `/api/v1/`. Auth via JWT (access + refresh); every non-public endpoint
 - `POST /students/import/` — CSV roster import (resolved from `PLANNING.md`'s open decisions; landed in Phase 1). Same auto-email behavior on a blank `email` column.
 - `GET/POST /teachers/`, `GET/PATCH/DELETE /teachers/{id}/` — same auto-email/temp-password behavior as students.
 - `GET/POST /classes/`, `GET/POST /classes/{id}/sections/`
-- `GET/POST /subjects/`
+- `GET/POST /subjects/` — admin-write, admin+teacher read (`SchoolStaffReadOnlyOrAdminWrite`, added in Phase 3 once the teacher grade-entry flow needed to read the subject list)
 - `POST /sections/{id}/assign-teacher/`
 - `GET/POST /enrollments/`
 

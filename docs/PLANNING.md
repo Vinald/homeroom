@@ -154,4 +154,4 @@ Each phase should end with something usable end-to-end (not just backend) — e.
 
 ## 8. Next step
 
-Phases 0–3 (foundations, people & academic structure, attendance, grades & report cards) are all built — see `PHASE0_CHECKLIST.md` through `PHASE3_CHECKLIST.md`. Phase 3's frontend browser verification didn't close out cleanly (session/environment issues, not a known code defect — see `PHASE3_CHECKLIST.md`'s "What happened during testing"); worth a quick manual smoke test of `/teacher/grades` before treating it as fully confirmed. Phase 4 (fees & payments) is next.
+Phases 0–3 (foundations, people & academic structure, attendance, grades & report cards) are all built and verified end-to-end — see `PHASE0_CHECKLIST.md` through `PHASE3_CHECKLIST.md`. Phase 4 (fees & payments) is next.
