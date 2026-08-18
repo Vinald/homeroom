@@ -10,6 +10,7 @@ export interface CurrentUser {
   role: Role;
   school_id: number | null;
   school_name: string | null;
+  school_subdomain: string | null;
 }
 
 export async function login(email: string, password: string) {

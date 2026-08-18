@@ -7,6 +7,7 @@ from .utils import generate_temp_password, generate_unique_email
 class CurrentUserSerializer(serializers.ModelSerializer):
     school_id = serializers.SerializerMethodField()
     school_name = serializers.SerializerMethodField()
+    school_subdomain = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -18,6 +19,7 @@ class CurrentUserSerializer(serializers.ModelSerializer):
             "role",
             "school_id",
             "school_name",
+            "school_subdomain",
         ]
 
     def get_school_id(self, obj):
@@ -25,6 +27,9 @@ class CurrentUserSerializer(serializers.ModelSerializer):
 
     def get_school_name(self, obj):
         return obj.school.name if obj.school_id else None
+
+    def get_school_subdomain(self, obj):
+        return obj.school.subdomain if obj.school_id else None
 
 
 class _PersonSerializer(serializers.ModelSerializer):
