@@ -12,7 +12,19 @@ All roles (platform admin, school admin, teacher, student, parent) sign in with 
 - `POST /api/v1/auth/logout/` with `{"refresh": "..."}` invalidates that refresh token.
 - Access tokens expire and are renewed via `POST /api/v1/auth/token/refresh/` with the refresh token — this isn't wired into a UI yet since there is no frontend built yet (backend/API only, so far).
 
-*(There is no web login page yet — this section will gain screenshots/UI steps once the Next.js frontend's `(auth)` pages exist.)*
+A working login page exists at `/login` in the frontend, which redirects to a role-specific dashboard shell (e.g. `/school-admin`) on success.
+
+### Demo accounts
+
+For local development, run `docker compose exec backend python manage.py seed_demo_data` to create two demo schools (Greenwood High School, Riverside Academy) each with a school admin, teachers, students, and a parent linked to that school's students, plus one platform admin. Every seeded account uses the password `password123`. The command is safe to re-run — it skips anything that already exists.
+
+| Role | Example email |
+|---|---|
+| Platform admin | `admin@example.com` |
+| School admin | `admin@greenwood.edu` |
+| Teacher | `teacher1@greenwood.edu` |
+| Student | `student1@greenwood.edu` |
+| Parent | `parent1@greenwood.edu` |
 
 ## Platform admin
 

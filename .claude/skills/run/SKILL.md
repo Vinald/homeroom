@@ -9,18 +9,20 @@ Everything backend-related runs via Docker Compose from the start — no host-in
 
 ## First-time setup
 
-1. Copy `backend/.env.example` to `backend/.env` and adjust values if needed.
+1. Copy `backend/.env.example` to `backend/.env`, and `frontend/.env.example` to `frontend/.env`, adjusting values if needed.
 2. `docker compose up --build`
 3. In another terminal: `docker compose exec backend python manage.py migrate`
-4. `docker compose exec backend python manage.py createsuperuser` — creates the platform admin account.
+4. `docker compose exec backend python manage.py createsuperuser` — creates a platform admin account, or use the seed command below instead.
+5. `docker compose exec backend python manage.py seed_demo_data` — seeds two demo schools with a full set of users per role (school admin, teachers, students, a parent). All seeded accounts use password `password123`. Safe to re-run.
 
 ## Day to day
 
-- `docker compose up` — starts Postgres (`db`) + Django backend (`backend`); Next.js frontend service will be added the same way once scaffolded.
+- `docker compose up` — starts Postgres (`db`), Django backend (`backend`), and the Next.js frontend (`frontend`).
 - Django admin: http://localhost:8000/admin/
 - API root: http://localhost:8000/api/v1/
-- Frontend (once added): http://localhost:3000/
+- Frontend: http://localhost:3000/
 - `docker compose exec backend python manage.py <command>` for any manage.py command (migrations, shell, etc.) — don't run Django commands on the host, the project's Python environment lives in the container.
+- `docker compose exec frontend pnpm <command>` likewise for any frontend package-manager command.
 
 ## Documentation practice — keep this current every time, not just at milestones
 
