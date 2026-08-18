@@ -1,17 +1,5 @@
 import { apiClient } from "../api-client";
 
-export interface AttendanceSection {
-  id: number;
-  name: string;
-  school_class: string;
-}
-
-export interface RosterEntry {
-  student_id: number;
-  name: string;
-  admission_no: string;
-}
-
 export type AttendanceStatus = "present" | "absent" | "late" | "excused";
 
 export interface AttendanceRecord {
@@ -32,12 +20,6 @@ export interface SectionReportRow {
   present_days: number;
   attendance_percent: number | null;
 }
-
-export const listMySections = () =>
-  apiClient.request<AttendanceSection[]>("/attendance/my-sections/");
-
-export const listRoster = (sectionId: number) =>
-  apiClient.request<RosterEntry[]>(`/attendance/section/${sectionId}/roster/`);
 
 export const listAttendanceForSectionDate = (sectionId: number, date: string) =>
   apiClient.request<AttendanceRecord[]>(

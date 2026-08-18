@@ -9,13 +9,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { errorMessage } from "@/lib/api-client";
-import {
-  AttendanceStatus,
-  listAttendanceForSectionDate,
-  listMySections,
-  listRoster,
-  submitBulkAttendance,
-} from "@/lib/api/attendance";
+import { AttendanceStatus, listAttendanceForSectionDate, submitBulkAttendance } from "@/lib/api/attendance";
+import { listMySections, listSectionRoster } from "@/lib/api/academics";
 
 const STATUS_OPTIONS: { value: AttendanceStatus; label: string }[] = [
   { value: "present", label: "Present" },
@@ -44,7 +39,7 @@ export default function TeacherDashboardPage() {
 
   const { data: roster } = useQuery({
     queryKey: ["roster", sectionId],
-    queryFn: () => listRoster(sectionId as number),
+    queryFn: () => listSectionRoster(sectionId as number),
     enabled: sectionId !== null,
   });
 

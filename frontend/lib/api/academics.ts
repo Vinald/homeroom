@@ -44,3 +44,23 @@ export const createEnrollment = (data: {
   section: number;
   academic_year: number;
 }) => apiClient.request<Enrollment>("/enrollments/", { method: "POST", body: JSON.stringify(data) });
+
+// "My sections" / roster: shared by any teacher-facing feature (attendance,
+// grades, ...) that needs "which classes are mine" and "who's in this one".
+
+export interface TeachingSection {
+  id: number;
+  name: string;
+  school_class: string;
+}
+
+export interface RosterEntry {
+  student_id: number;
+  name: string;
+  admission_no: string;
+}
+
+export const listMySections = () => apiClient.request<TeachingSection[]>("/my-sections/");
+
+export const listSectionRoster = (sectionId: number) =>
+  apiClient.request<RosterEntry[]>(`/sections/${sectionId}/roster/`);

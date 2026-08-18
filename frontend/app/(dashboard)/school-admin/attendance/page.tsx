@@ -5,7 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { getSectionReport, listMySections } from "@/lib/api/attendance";
+import { getSectionReport } from "@/lib/api/attendance";
+import { listMySections } from "@/lib/api/academics";
 
 export default function AttendanceReportPage() {
   const { data: sections } = useQuery({ queryKey: ["my-sections"], queryFn: listMySections });
