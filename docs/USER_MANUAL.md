@@ -14,6 +14,10 @@ All roles (platform admin, school admin, teacher, student, parent) sign in with 
 
 A working login page exists at `/login` in the frontend, which redirects to a role-specific dashboard shell (e.g. `/school-admin`) on success.
 
+### Signing up a new school
+
+No account yet? Click **Set up your school** on `/login` (or go straight to `/signup`). Pick a plan (Starter/Growth/Enterprise — each a flat monthly price with a student-count cap, shown on the page), fill in your school's name/subdomain and your own name/email/password, and submit. This creates the school and your school_admin account together — you're immediately redirected to sign in (or, once real Stripe keys are configured on the backend, to a Stripe Checkout page first). See `POST /api/v1/signup/` if you'd rather script it.
+
 ### Demo accounts
 
 For local development, run `docker compose exec backend python manage.py seed_demo_data` to create two demo schools (Greenwood High School, Riverside Academy) each with a school admin, teachers, students, and a parent linked to that school's students, plus one platform admin. Every seeded account uses the password `password123`. The command is safe to re-run — it skips anything that already exists.
@@ -28,7 +32,10 @@ For local development, run `docker compose exec backend python manage.py seed_de
 
 ## Platform admin
 
-*(Coming as Phase 0 continues and Phase 6 — school/tenant management is modeled but not yet exposed via an endpoint or UI.)*
+Log in at `/login` — you land on `/platform-admin`, showing school/active/total-student stat tiles and a table of every school on the platform (plan, subscription status, student count, active/suspended).
+
+- Click a school's name to open its detail page, where you can **manually reassign its plan** or **override its subscription status** (e.g. to comp an account or force-cancel one) — this is a direct database change, not a Stripe call, so it doesn't touch billing or proration.
+- **Suspend**/**Activate** on the schools table toggles a school's `is_active` flag. Today this only hides the school's public website (`is_active=True` is required for `/site/<subdomain>` to resolve) — it does not yet block that school's users from logging in or using the app, so treat it as a soft flag rather than a hard kill switch until that gap is closed.
 
 ## School admin
 
@@ -43,6 +50,7 @@ Log in at `/login` — you land on `/school-admin`, a dashboard showing counts o
 - **`/school-admin/exams`** — add an exam (academic year, name, term, start/end date). Do this before teachers try to enter grades for it — the exam has to exist first.
 - **`/school-admin/fees`** — add a fee structure (academic year, amount, due date; leave class blank for a school-wide fee), then click **Generate invoices** on it to create one invoice per actively-enrolled student it applies to (safe to click again later — it only creates invoices for students who don't already have one). Below that, pick a fee structure to see who's paid, who hasn't, and record a payment right in the table for anyone not fully paid yet.
 - **`/school-admin/website`** — edit your public school website: site settings (tagline, contact email/phone, address, Facebook/Instagram links), add pages (About, Admissions, etc. — each has a **Publish**/**Unpublish** toggle; only published ones are visible to the public), and announcements (same publish toggle). Click **Preview public site** at the top to see it live.
+- **`/school-admin/billing`** — read-only: your current plan, subscription status, price, student limit, and when the current billing period ends. To change plans, contact the platform admin for now (there's no self-serve upgrade/downgrade flow yet).
 
 The same actions are available directly via the API if you'd rather script something (e.g. a larger CSV import) — see `TECHNICAL_DESIGN.md` for the full endpoint list, all under `/api/v1/`.
 
