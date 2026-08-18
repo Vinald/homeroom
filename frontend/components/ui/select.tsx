@@ -6,7 +6,25 @@ import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "@/lib/utils"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
 
-const Select = SelectPrimitive.Root
+function Select(props: React.ComponentProps<typeof SelectPrimitive.Root>) {
+  const { onValueChange, ...rest } = props
+  return (
+    <SelectPrimitive.Root
+      {...rest}
+      onValueChange={(value, eventDetails) => {
+        // base-ui fires onValueChange(null, ...) when the popup is dismissed
+        // without picking anything — e.g. it loses focus because another
+        // Select's trigger was clicked. Every caller in this app treats
+        // `value` as "the new selection", so a bare pass-through here would
+        // silently clobber an already-made choice whenever a sibling Select
+        // opens. Ignoring null keeps a dismissed-without-choosing popup a
+        // no-op instead of a clear.
+        if (value === null) return
+        onValueChange?.(value, eventDetails)
+      }}
+    />
+  )
+}
 
 function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   return (
