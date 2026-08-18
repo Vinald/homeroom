@@ -8,11 +8,48 @@ class ApiError extends Error {
   }
 }
 
+// Access tokens are short-lived (5 min). Without this, every request made
+// after expiry silently 401s — query data goes empty, and anything deriving
+// a label from that data (e.g. a Select showing the name for a stored id)
+// falls back to its placeholder, which *looks* like state got reset even
+// though it didn't. De-duped so concurrent 401s trigger one refresh, not one each.
+let refreshPromise: Promise<string | null> | null = null;
+
+async function refreshAccessToken(): Promise<string | null> {
+  const refresh = getRefreshToken();
+  if (!refresh) return null;
+
+  if (!refreshPromise) {
+    refreshPromise = fetch(`${API_BASE_URL}/auth/token/refresh/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh }),
+    })
+      .then(async (res) => {
+        if (!res.ok) {
+          clearTokens();
+          return null;
+        }
+        const body = await res.json();
+        setTokens(body.access, refresh);
+        return body.access as string;
+      })
+      .catch(() => {
+        clearTokens();
+        return null;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+}
+
 async function request<T>(
   path: string,
-  options: RequestInit & { auth?: boolean } = {}
+  options: RequestInit & { auth?: boolean; _retried?: boolean } = {}
 ): Promise<T> {
-  const { auth = true, headers, ...rest } = options;
+  const { auth = true, headers, _retried = false, ...rest } = options;
   const isFormData = rest.body instanceof FormData;
   const finalHeaders: Record<string, string> = {
     ...(isFormData ? {} : { "Content-Type": "application/json" }),
@@ -25,6 +62,13 @@ async function request<T>(
   }
 
   const res = await fetch(`${API_BASE_URL}${path}`, { ...rest, headers: finalHeaders });
+
+  if (res.status === 401 && auth && !_retried) {
+    const newAccess = await refreshAccessToken();
+    if (newAccess) {
+      return request<T>(path, { ...options, headers, _retried: true });
+    }
+  }
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
