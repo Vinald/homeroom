@@ -4,7 +4,7 @@ import type { Teacher } from "./types";
 export const listTeachers = () => apiClient.request<Teacher[]>("/teachers/");
 
 export interface CreateTeacherInput {
-  email: string;
+  email?: string;
   first_name?: string;
   last_name?: string;
   phone?: string;

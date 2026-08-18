@@ -48,11 +48,11 @@ export default function TeachersPage() {
         <CardContent>
           <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-4 md:grid-cols-4">
             <div className="flex flex-col gap-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">Email (optional)</Label>
               <Input
                 id="email"
                 type="email"
-                required
+                placeholder="Auto-generated if left blank"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
               />

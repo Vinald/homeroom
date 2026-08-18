@@ -4,7 +4,7 @@ import type { ImportResult, Student } from "./types";
 export const listStudents = () => apiClient.request<Student[]>("/students/");
 
 export interface CreateStudentInput {
-  email: string;
+  email?: string;
   first_name?: string;
   last_name?: string;
   admission_no: string;

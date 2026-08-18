@@ -64,11 +64,11 @@ export default function StudentsPage() {
         <CardContent>
           <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-4 md:grid-cols-4">
             <div className="flex flex-col gap-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">Email (optional)</Label>
               <Input
                 id="email"
                 type="email"
-                required
+                placeholder="Auto-generated if left blank"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
               />
@@ -114,7 +114,10 @@ export default function StudentsPage() {
           )}
 
           <div className="mt-6 flex flex-col gap-2">
-            <Label htmlFor="csv">Or bulk-import via CSV (columns: email,first_name,last_name,admission_no,date_of_birth,gender)</Label>
+            <Label htmlFor="csv">
+              Or bulk-import via CSV (columns: email,first_name,last_name,admission_no,date_of_birth,gender —
+              leave email blank to auto-generate it from the name)
+            </Label>
             <input
               id="csv"
               ref={fileInputRef}
