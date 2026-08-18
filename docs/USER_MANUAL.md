@@ -32,7 +32,16 @@ For local development, run `docker compose exec backend python manage.py seed_de
 
 ## School admin
 
-*(Coming with Phase 1 — student/teacher/class management isn't built yet.)*
+An API for managing your school's people and academic structure exists (no web UI yet — use these endpoints directly, e.g. via curl or a REST client, with your `access` token). Everything is scoped to your own school automatically — you never need to pass a school id.
+
+- **Students**: `GET/POST /api/v1/students/`, `GET/PATCH/DELETE /api/v1/students/{id}/`. Creating one returns a one-time `temporary_password` — share it with the student, there's no email delivery yet.
+- **Bulk-import students**: `POST /api/v1/students/import/` with a CSV file (`file` field) with columns `email,first_name,last_name,admission_no,date_of_birth,gender`. Returns which rows were created and which failed (with the reason) — a bad row doesn't block the good ones.
+- **Teachers**: `GET/POST /api/v1/teachers/`, `GET/PATCH/DELETE /api/v1/teachers/{id}/` — same shape as students (email/name + `phone`/`hire_date`), also returns a one-time `temporary_password`.
+- **Academic years**: `GET/POST /api/v1/academic-years/`.
+- **Classes**: `GET/POST /api/v1/classes/`. Sections within a class: `GET/POST /api/v1/classes/{id}/sections/`.
+- **Subjects**: `GET/POST /api/v1/subjects/`.
+- **Assign a teacher to a subject for a section**: `POST /api/v1/sections/{id}/assign-teacher/` with `{"subject": <id>, "teacher": <id>}` (also sets that section's homeroom teacher separately by `PATCH`ing the section's `homeroom_teacher` field).
+- **Enroll a student**: `GET/POST /api/v1/enrollments/` with `{"student": <id>, "section": <id>, "academic_year": <id>}`. A student can only have one active enrollment per academic year.
 
 ## Teacher
 

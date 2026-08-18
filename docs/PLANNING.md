@@ -149,9 +149,9 @@ Each phase should end with something usable end-to-end (not just backend) — e.
 - Notification channel: email only, or SMS too (adds cost/complexity)? Sharper now that parent absence/fee alerts are a named scenario in `USER_SCENARIOS.md`, not just a nice-to-have.
 - Report card format/template — school-specific grading scale (letter grades vs percentages vs GPA)?
 - **Parent portal timing:** currently Phase 7, but competitor benchmarking shows parent visibility is a headline feature for nearly every rival product — worth deciding whether to pull it earlier (see `BENCHMARKING.md` gap #6, `USER_SCENARIOS.md` open questions).
-- **CSV roster import:** not yet scoped into any phase; data-migration friction is a top competitor complaint — needs a home, likely Phase 1 or Phase 6.
+- ~~**CSV roster import**~~ — resolved: landed in Phase 1 as `POST /api/v1/students/import/` (see `BUILD_LOG.md`, `USER_MANUAL.md`).
 - **Student fee visibility:** does the student role see fee/payment status, or is that parent-only?
 
 ## 8. Next step
 
-Once this plan is confirmed, the next session should scaffold Phase 0 (tenancy model + auth + project setup) — no schema or code changes should happen before that's explicitly kicked off.
+Phase 0 (tenancy model, auth, project setup) and Phase 1's backend (people & academic structure API) are done — see `PHASE0_CHECKLIST.md` and `PHASE1_CHECKLIST.md`. Still open in Phase 1: the school-admin frontend UI for managing students/teachers/classes (currently API-only). Phase 2 (attendance) is next after that.

@@ -45,7 +45,7 @@ Each Django app owns one bounded slice of the domain and stays independently tes
 
 ## 2. Database schema (conceptual)
 
-Every table below carries a `school` FK (tenant) unless marked platform-level. Timestamps (`created_at`/`updated_at`) and soft-delete are assumed on all tables, omitted below for brevity.
+Every table below carries a `school` FK (tenant) unless marked platform-level. Timestamps (`created_at`/`updated_at`) are on all tables via `AuditModel`, omitted below for brevity. Deletes are hard deletes for now (MVP simplicity) — revisit if losing academic records to an accidental delete turns out to matter in practice.
 
 ### `tenants`
 - **School** — `name`, `subdomain` (unique), `custom_domain` (nullable), `logo`, `theme_primary_color`, `theme_secondary_color`, `is_active`
