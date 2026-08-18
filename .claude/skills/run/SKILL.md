@@ -33,3 +33,7 @@ Whenever a meaningful build step lands (a model added, a service wired up, a rea
 3. If the change adds or changes something an end user (any role) can actually do, update `docs/USER_MANUAL.md`'s relevant section — replace its "coming later" placeholder with real how-to content once the feature is real. Don't write manual content for features that don't exist yet.
 
 This is what keeps the build legible to a future session or the user without having to re-derive it from `git log`.
+
+## Known frontend gotcha
+
+shadcn's `Select` in this project is built on `@base-ui/react`, not Radix — `<SelectValue>` does **not** automatically show a selected item's label, it renders the raw string value. Always give it an explicit render function: `<SelectValue placeholder="...">{(v) => (v ? labelFor(v) : "...")}</SelectValue>`. Found by testing in an actual browser, not from reading the code — verify any new `Select` the same way.

@@ -154,4 +154,4 @@ Each phase should end with something usable end-to-end (not just backend) — e.
 
 ## 8. Next step
 
-Phase 0 (tenancy model, auth, project setup) and Phase 1's backend (people & academic structure API) are done — see `PHASE0_CHECKLIST.md` and `PHASE1_CHECKLIST.md`. Still open in Phase 1: the school-admin frontend UI for managing students/teachers/classes (currently API-only). Phase 2 (attendance) is next after that.
+Phase 0 (foundations) and Phase 1 (people & academic structure — backend and frontend) are both done, see `PHASE0_CHECKLIST.md` and `PHASE1_CHECKLIST.md`. Phase 2 (attendance) is next.

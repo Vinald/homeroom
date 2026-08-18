@@ -17,9 +17,18 @@ People & academic structure, per `PLANNING.md`'s roadmap. Builds on Phase 0 (see
 
 ## Frontend
 
-- [ ] Not started — school admin still only has the empty dashboard shell from Phase 0. Wiring `/school-admin` up to these endpoints (student/teacher/class management UI) is the next piece of Phase 1.
+- [x] `lib/api/{types,students,teachers,academics}.ts` — typed API layer over the Phase 1 endpoints, plus an `errorMessage()` helper to render DRF validation errors
+- [x] `/school-admin` — real dashboard: student/teacher/class/enrollment counts, linking to each management page
+- [x] `/school-admin/students` — list, create (shows one-time temp password), CSV bulk import with per-row results
+- [x] `/school-admin/teachers` — list, create (shows one-time temp password)
+- [x] `/school-admin/classes` — academic years (list/create), classes (list/create), sections nested per class (list/create)
+- [x] `/school-admin/subjects` — list, create
+- [x] `/school-admin/enrollments` — enroll a student into a section/academic year; assign a teacher to a section's subject; list of current enrollments with names resolved
+- [x] Role-aware nav added to the dashboard layout (school_admin sees links to all of the above)
+- [x] Verified in an actual browser (not just curl): dashboard counts render, student create flow works end-to-end including the temp-password display, Select dropdowns populate and submit correctly
 
-## Bug caught and fixed during this phase
+## Bugs caught and fixed during this phase
 
 - `StudentSerializer`/`TeacherSerializer` originally exposed the underlying `User.id` as `id`, but every other model (`Enrollment.student`, `ClassSubjectTeacher.teacher`) references the *profile's* pk (`StudentProfile.id`/`TeacherProfile.id`), not the user's. Fixed before it propagated: `id` is now the profile pk, `user_id` is separate.
 - Duplicate email on student/teacher create (or CSV import) wasn't validated at the serializer level, so it hit a raw Postgres `IntegrityError` and returned an unhandled 500. Added `validate_email` (checks `User` uniqueness up front) and wrapped each CSV row's save in its own `transaction.atomic()` savepoint so one bad row can't poison the rest of the batch.
+- shadcn's `Select` (built on `@base-ui/react`, not Radix in this version) doesn't automatically show a selected item's label — `<SelectValue>` renders the raw string value unless given an explicit render function. Found this in the browser (the student picker showed "1" instead of the student's name), not from reading the code. Fixed by passing `<SelectValue>{(v) => labelFor(v)}</SelectValue>` everywhere a `Select` is used; worth remembering for every future `Select` in this codebase.

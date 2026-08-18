@@ -32,16 +32,15 @@ For local development, run `docker compose exec backend python manage.py seed_de
 
 ## School admin
 
-An API for managing your school's people and academic structure exists (no web UI yet — use these endpoints directly, e.g. via curl or a REST client, with your `access` token). Everything is scoped to your own school automatically — you never need to pass a school id.
+Log in at `/login` — you land on `/school-admin`, a dashboard showing counts of students/teachers/classes/enrollments, each linking to its management page. Everything shown is scoped to your own school automatically.
 
-- **Students**: `GET/POST /api/v1/students/`, `GET/PATCH/DELETE /api/v1/students/{id}/`. Creating one returns a one-time `temporary_password` — share it with the student, there's no email delivery yet.
-- **Bulk-import students**: `POST /api/v1/students/import/` with a CSV file (`file` field) with columns `email,first_name,last_name,admission_no,date_of_birth,gender`. Returns which rows were created and which failed (with the reason) — a bad row doesn't block the good ones.
-- **Teachers**: `GET/POST /api/v1/teachers/`, `GET/PATCH/DELETE /api/v1/teachers/{id}/` — same shape as students (email/name + `phone`/`hire_date`), also returns a one-time `temporary_password`.
-- **Academic years**: `GET/POST /api/v1/academic-years/`.
-- **Classes**: `GET/POST /api/v1/classes/`. Sections within a class: `GET/POST /api/v1/classes/{id}/sections/`.
-- **Subjects**: `GET/POST /api/v1/subjects/`.
-- **Assign a teacher to a subject for a section**: `POST /api/v1/sections/{id}/assign-teacher/` with `{"subject": <id>, "teacher": <id>}` (also sets that section's homeroom teacher separately by `PATCH`ing the section's `homeroom_teacher` field).
-- **Enroll a student**: `GET/POST /api/v1/enrollments/` with `{"student": <id>, "section": <id>, "academic_year": <id>}`. A student can only have one active enrollment per academic year.
+- **`/school-admin/students`** — add a student (email, name, admission no.) one at a time, or bulk-import via CSV (columns: `email,first_name,last_name,admission_no,date_of_birth,gender`; a bad row doesn't block the good ones — you'll see which rows failed and why). Adding a student shows a one-time temporary password — copy it and share it with them, it won't be shown again (there's no email delivery yet).
+- **`/school-admin/teachers`** — same idea: add a teacher (email, name, phone), get a one-time temporary password.
+- **`/school-admin/classes`** — add academic years (e.g. "2026/2027"), add classes within a year (e.g. "Grade 9"), add sections within a class (e.g. "A").
+- **`/school-admin/subjects`** — add subjects (name + short code).
+- **`/school-admin/enrollments`** — enroll a student into a section for an academic year, and assign a teacher to a section's subject. Also lists everyone currently enrolled.
+
+The same actions are available directly via the API if you'd rather script something (e.g. a larger CSV import) — see `TECHNICAL_DESIGN.md` for the full endpoint list, all under `/api/v1/`.
 
 ## Teacher
 
