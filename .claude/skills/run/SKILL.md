@@ -1,0 +1,32 @@
+---
+name: run
+description: How to run this project's dev environment (Docker Compose — Postgres + Django backend, later + Next.js frontend) and the standing practice of keeping docs/BUILD_LOG.md updated in readable form as the build progresses. Use whenever asked to run/launch/start this app, or after landing a build step.
+---
+
+# Running this project
+
+Everything backend-related runs via Docker Compose from the start — no host-installed Postgres or Python virtualenv required for day-to-day dev.
+
+## First-time setup
+
+1. Copy `backend/.env.example` to `backend/.env` and adjust values if needed.
+2. `docker compose up --build`
+3. In another terminal: `docker compose exec backend python manage.py migrate`
+4. `docker compose exec backend python manage.py createsuperuser` — creates the platform admin account.
+
+## Day to day
+
+- `docker compose up` — starts Postgres (`db`) + Django backend (`backend`); Next.js frontend service will be added the same way once scaffolded.
+- Django admin: http://localhost:8000/admin/
+- API root: http://localhost:8000/api/v1/
+- Frontend (once added): http://localhost:3000/
+- `docker compose exec backend python manage.py <command>` for any manage.py command (migrations, shell, etc.) — don't run Django commands on the host, the project's Python environment lives in the container.
+
+## Documentation practice — keep this current every time, not just at milestones
+
+Whenever a meaningful build step lands (a model added, a service wired up, a real architectural decision made — not every trivial edit), do both of these in the same commit as the change:
+
+1. Append a short, human-readable entry to `docs/BUILD_LOG.md` — what was built, why, and any decision made along the way (e.g. "switched to Docker-first Postgres instead of a host install because..."). Write it so someone with no memory of this session can follow the story by reading top to bottom. Don't batch this up for later — write it as you go.
+2. Check off the relevant box in the current phase checklist (`docs/PHASE0_CHECKLIST.md` for now; a new one per phase after that).
+
+This is what keeps the build legible to a future session or the user without having to re-derive it from `git log`.
