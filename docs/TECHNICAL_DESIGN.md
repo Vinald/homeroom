@@ -139,15 +139,21 @@ All under `/api/v1/`. Auth via JWT (access + refresh); every non-public endpoint
 - `GET /attendance/me/` — the current student's own history (no id needed)
 - `GET /attendance/student/{id}/` — a specific student's history, for a teacher/admin
 - `GET /attendance/reports/section/{id}/` — per-student attendance % for a section, for a school admin/teacher
-- `GET /attendance/my-sections/` — sections the current user can take/view attendance for (a teacher's own assignments; every section in the school for admins)
-- `GET /attendance/section/{id}/roster/` — enrolled students for a section, for populating the attendance-taking form
+- "My sections" / roster for the attendance-taking form: see the shared `GET /my-sections/` and `GET /sections/{id}/roster/` endpoints under Assessments below — moved out of `attendance` in Phase 3 once `assessments` needed the identical logic.
 - Access: platform/school admins — full access, scoped to their school. Teachers — read/write, but only for sections they're assigned to (homeroom or subject). Students — read-only, own records only.
 
 ### Assessments
-- `GET/POST /exams/`
-- `GET/POST /grades/`
-- `POST /grades/bulk/` — teacher submits grades for a whole class/exam
-- `GET /report-cards/student/{id}/`
+- `GET/POST /exams/`, `GET/PATCH/DELETE /exams/{id}/` — admin-write, admin+teacher read (`SchoolStaffReadOnlyOrAdminWrite`)
+- `GET/POST /grades/`, `GET/PATCH/DELETE /grades/{id}/` — filter list by `?exam=` + `?subject=`
+- `POST /grades/bulk/` — teacher submits grades for a whole section's subject on one exam at once (upserts per exam+student+subject)
+- `GET /report-cards/me/` — the current student's own report card
+- `GET /report-cards/student/{id}/?academic_year=<id>` — a specific student's report card (teacher/admin), grades grouped by exam plus an attendance summary computed on demand from `attendance.AttendanceRecord`
+- Access: same shape as attendance — admins full access scoped to school; teachers read/write grades only for subjects they teach (`ClassSubjectTeacher`); students read-only, own grades/report card only.
+
+**Shared teaching-assignment endpoints** (moved to `academics` during Phase 3, since both attendance and assessments needed the identical logic — reused rather than duplicated a second time):
+- `GET /my-sections/` — sections the current user can act on (a teacher's own assignments; every section in the school for admins)
+- `GET /sections/{id}/roster/` — enrolled students for a section
+- Backed by `apps.academics.services.teacher_section_ids()` / `section_roster()`; `apps.attendance` imports these rather than keeping its own copy.
 
 ### Finance (school-internal)
 - `GET/POST /fee-structures/`

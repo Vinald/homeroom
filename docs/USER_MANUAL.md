@@ -10,7 +10,7 @@ All roles (platform admin, school admin, teacher, student, parent) sign in with 
 - Send the `access` token on later requests as `Authorization: Bearer <access>`.
 - `GET /api/v1/auth/me/` returns your own account: id, email, name, role, and which school you belong to (school admins/teachers/students/parents belong to exactly one school; the platform admin belongs to none, since they see across all schools).
 - `POST /api/v1/auth/logout/` with `{"refresh": "..."}` invalidates that refresh token.
-- Access tokens expire and are renewed via `POST /api/v1/auth/token/refresh/` with the refresh token — this isn't wired into a UI yet since there is no frontend built yet (backend/API only, so far).
+- Access tokens expire after 5 minutes; the frontend renews them automatically and transparently (via `POST /api/v1/auth/token/refresh/`) the moment a request 401s, so you shouldn't notice this happening during normal use.
 
 A working login page exists at `/login` in the frontend, which redirects to a role-specific dashboard shell (e.g. `/school-admin`) on success.
 
@@ -40,20 +40,27 @@ Log in at `/login` — you land on `/school-admin`, a dashboard showing counts o
 - **`/school-admin/subjects`** — add subjects (name + short code).
 - **`/school-admin/enrollments`** — enroll a student into a section for an academic year, and assign a teacher to a section's subject. Also lists everyone currently enrolled.
 - **`/school-admin/attendance`** — pick a section, see each enrolled student's present-day count, total days, and attendance %.
+- **`/school-admin/exams`** — add an exam (academic year, name, term, start/end date). Do this before teachers try to enter grades for it — the exam has to exist first.
 
 The same actions are available directly via the API if you'd rather script something (e.g. a larger CSV import) — see `TECHNICAL_DESIGN.md` for the full endpoint list, all under `/api/v1/`.
 
 ## Teacher
 
-Log in at `/login` — you land on `/teacher`, the attendance-taking page.
+Log in at `/login` — you land on `/teacher`, the attendance-taking page. **Grades** is the other tab in the nav.
 
+**Attendance** (`/teacher`):
 1. Pick one of your sections (only sections you're assigned to as homeroom or subject teacher show up) and a date.
 2. The roster loads with everyone's status — pre-filled from that day's saved record if you (or another teacher for that section) already took attendance, otherwise defaulted to Present.
 3. Change anyone's status via the dropdown (Present/Absent/Late/Excused), then **Save attendance**. Re-saving the same day edits it rather than creating a duplicate.
 
+**Grades** (`/teacher/grades`):
+1. Pick an exam, one of your sections, and a subject you teach for that section (you'll get an error if you pick a subject you don't actually teach there).
+2. The roster loads with a score and remarks field per student, pre-filled if you've already entered grades for that exam+subject.
+3. Enter scores (against the max score you set, 100 by default), optional remarks, then **Save grades**. Re-saving edits rather than duplicating.
+
 ## Student
 
-Log in at `/login` — you land on `/student`, showing your overall attendance rate and a full day-by-day history with any remarks a teacher left.
+Log in at `/login` — you land on `/student` (attendance rate + day-by-day history). **Report card** is the other tab, at `/student/grades` — your grades grouped by exam, each subject's score out of its max.
 
 ## Parent
 
