@@ -1,4 +1,4 @@
-# User Scenarios
+# Vxnald — User Scenarios
 
 Informed by `BENCHMARKING.md`. Written as "As a [role], I want to [action], so that [outcome]" — grouped by persona, roughly in the order they'd hit the roadmap phases. This is the input for later schema/UI design, not a spec yet.
 

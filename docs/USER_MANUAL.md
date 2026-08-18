@@ -1,4 +1,4 @@
-# User Manual
+# Vxnald — User Manual
 
 End-user documentation — how to actually use the system, by role. Built up incrementally as features ship; a section only exists here once the feature it describes is real and working. See `docs/BUILD_LOG.md` for the build history and `docs/PLANNING.md` for what's still to come.
 

@@ -1,9 +1,10 @@
-# School Management System — Project Plan
+# Vxnald — Project Plan
 
 See also: [`BENCHMARKING.md`](./BENCHMARKING.md) (competitive research), [`USER_SCENARIOS.md`](./USER_SCENARIOS.md) (persona scenarios), and [`TECHNICAL_DESIGN.md`](./TECHNICAL_DESIGN.md) (detailed project structure, DB schema, Django apps, and API endpoints) — all feed into the roadmap and open decisions below.
 
 ## 1. Overview
 
+- **Name:** Vxnald.
 - **Scope:** Multi-tenant SaaS — one platform serving many schools as customers, each school's data isolated from the others. Each school also gets a public-facing school website as part of the package.
 - **Builder:** Solo, casual pace — no hard deadline.
 - **MVP goal:** Students, classes & attendance + grades/report cards + fees/payments, all in v1, scoped per-school.

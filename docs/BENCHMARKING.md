@@ -1,4 +1,4 @@
-# Competitive Benchmark
+# Vxnald — Competitive Benchmark
 
 Researched 2026-08-16. Snapshot of the market, not exhaustive — revisit before pricing/launch decisions.
 

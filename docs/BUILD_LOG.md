@@ -1,4 +1,4 @@
-# Build Log
+# Vxnald — Build Log
 
 Human-readable narrative of the build, in order. See `docs/PHASE0_CHECKLIST.md` (and later phase checklists) for the checkbox-level view — this file is the "why" and "what happened" behind those checkboxes. Maintained per the `run` skill's documentation practice.
 

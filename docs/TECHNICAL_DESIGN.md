@@ -1,4 +1,4 @@
-# Technical Design — Structure, Schema, Apps, Endpoints
+# Vxnald — Technical Design (Structure, Schema, Apps, Endpoints)
 
 Still planning — no code yet. This is the detailed design that Phase 0 scaffolding will follow, building on the stack/roadmap in [`PLANNING.md`](./PLANNING.md) and the roles/scenarios in [`USER_SCENARIOS.md`](./USER_SCENARIOS.md).
 

@@ -1,4 +1,4 @@
-# Phase 0 Build Checklist
+# Vxnald — Phase 0 Build Checklist
 
 Working checklist for the current build session (Phase 0 — Foundations, per `PLANNING.md`). Updated as we go; check items off in place rather than rewriting the file.
 

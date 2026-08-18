@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "School Management System",
-  description: "Multi-tenant school management platform",
+  title: "Vxnald",
+  description: "Vxnald — multi-tenant school management platform",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

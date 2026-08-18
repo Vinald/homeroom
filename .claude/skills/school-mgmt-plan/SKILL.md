@@ -3,9 +3,9 @@ name: school-mgmt-plan
 description: Ground work on this school management system repo in the agreed plan (docs/PLANNING.md) — stack, roles, phased roadmap, and open decisions. Use before scaffolding, adding features, or deciding what to build next.
 ---
 
-# School management system — project context
+# Vxnald — project context
 
-This repo builds a **multi-tenant SaaS** school management system (many schools as
+This repo builds Vxnald, a **multi-tenant SaaS** school management system (many schools as
 customers, data isolated per school), each with a public-facing school website
 included, solo-built at a casual pace. The full plan (stack, roles, data model,
 phased roadmap, open decisions) lives in `docs/PLANNING.md` — read it before
