@@ -9,6 +9,7 @@ import { useCurrentUser } from "@/lib/hooks";
 import { getAccessToken } from "@/lib/api-client";
 
 const NAV_LINKS: Record<string, { href: string; label: string }[]> = {
+  platform_admin: [{ href: "/platform-admin", label: "Schools" }],
   school_admin: [
     { href: "/school-admin", label: "Overview" },
     { href: "/school-admin/students", label: "Students" },
@@ -20,6 +21,7 @@ const NAV_LINKS: Record<string, { href: string; label: string }[]> = {
     { href: "/school-admin/exams", label: "Exams" },
     { href: "/school-admin/fees", label: "Fees" },
     { href: "/school-admin/website", label: "Website" },
+    { href: "/school-admin/billing", label: "Billing" },
   ],
   teacher: [
     { href: "/teacher", label: "Attendance" },
