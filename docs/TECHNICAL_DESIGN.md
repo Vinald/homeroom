@@ -156,11 +156,14 @@ All under `/api/v1/`. Auth via JWT (access + refresh); every non-public endpoint
 - Backed by `apps.academics.services.teacher_section_ids()` / `section_roster()`; `apps.attendance` imports these rather than keeping its own copy.
 
 ### Finance (school-internal)
-- `GET/POST /fee-structures/`
-- `GET/POST /invoices/`
-- `GET /invoices/student/{id}/`
-- `POST /payments/`
-- `GET /finance/reports/collection/`
+- `GET/POST /fee-structures/`, `GET/PATCH/DELETE /fee-structures/{id}/` — admin-only (`IsSchoolAdminOrPlatformAdmin`); `school_class` is nullable (blank = school-wide)
+- `GET/POST /invoices/`, `GET/PATCH/DELETE /invoices/{id}/` — filter list by `?fee_structure=`
+- `POST /invoices/generate/` — `{"fee_structure": <id>}`, creates one invoice per actively-enrolled student the fee structure applies to (idempotent — re-running only creates the missing ones, via `get_or_create`)
+- `GET /invoices/me/` — the current student's own invoices
+- `GET /invoices/student/{id}/` — a specific student's invoices, for an admin
+- `GET/POST /payments/`, `GET/PATCH/DELETE /payments/{id}/` — filter list by `?invoice=`. Recording, editing, or deleting a payment recomputes its invoice's `amount_paid`/`status` server-side (`Invoice.amount_paid` is a cached aggregate, not user-settable). A payment that would push `amount_paid` past `amount_due` is rejected (400).
+- `GET /finance/reports/collection/?fee_structure=<id>` — per-student due/paid/status rows plus totals, for a school admin
+- Access (`FinancePermission`): admins full access, scoped to their school. Students read-only, own invoices/payments only. No teacher access — no scenario in `USER_SCENARIOS.md` needs it.
 
 ### Website — authenticated (school_admin manages own site)
 - `GET/PATCH /website/settings/`

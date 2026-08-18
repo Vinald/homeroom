@@ -150,8 +150,8 @@ Each phase should end with something usable end-to-end (not just backend) — e.
 - Report card format/template — school-specific grading scale (letter grades vs percentages vs GPA)?
 - **Parent portal timing:** currently Phase 7, but competitor benchmarking shows parent visibility is a headline feature for nearly every rival product — worth deciding whether to pull it earlier (see `BENCHMARKING.md` gap #6, `USER_SCENARIOS.md` open questions).
 - ~~**CSV roster import**~~ — resolved: landed in Phase 1 as `POST /api/v1/students/import/` (see `BUILD_LOG.md`, `USER_MANUAL.md`).
-- **Student fee visibility:** does the student role see fee/payment status, or is that parent-only?
+- ~~**Student fee visibility**~~ — resolved in Phase 4: students see their own invoices read-only (`GET /invoices/me/`, `/student/fees`), same pattern as attendance/grades. Parent portal still deferred (Phase 7 or earlier, per the open decision above).
 
 ## 8. Next step
 
-Phases 0–3 (foundations, people & academic structure, attendance, grades & report cards) are all built and verified end-to-end — see `PHASE0_CHECKLIST.md` through `PHASE3_CHECKLIST.md`. Phase 4 (fees & payments) is next.
+Phases 0–4 (foundations, people & academic structure, attendance, grades & report cards, fees & payments) are all built and verified end-to-end — see `PHASE0_CHECKLIST.md` through `PHASE4_CHECKLIST.md`. Phase 5 (public school website) is next — flagged back in the roadmap as the phase most worth pulling earlier since it's a sales differentiator; worth revisiting that call now that Phases 0–4 give a real product to sell alongside it.

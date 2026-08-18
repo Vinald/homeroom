@@ -41,6 +41,7 @@ Log in at `/login` — you land on `/school-admin`, a dashboard showing counts o
 - **`/school-admin/enrollments`** — enroll a student into a section for an academic year, and assign a teacher to a section's subject. Also lists everyone currently enrolled.
 - **`/school-admin/attendance`** — pick a section, see each enrolled student's present-day count, total days, and attendance %.
 - **`/school-admin/exams`** — add an exam (academic year, name, term, start/end date). Do this before teachers try to enter grades for it — the exam has to exist first.
+- **`/school-admin/fees`** — add a fee structure (academic year, amount, due date; leave class blank for a school-wide fee), then click **Generate invoices** on it to create one invoice per actively-enrolled student it applies to (safe to click again later — it only creates invoices for students who don't already have one). Below that, pick a fee structure to see who's paid, who hasn't, and record a payment right in the table for anyone not fully paid yet.
 
 The same actions are available directly via the API if you'd rather script something (e.g. a larger CSV import) — see `TECHNICAL_DESIGN.md` for the full endpoint list, all under `/api/v1/`.
 
@@ -60,7 +61,7 @@ Log in at `/login` — you land on `/teacher`, the attendance-taking page. **Gra
 
 ## Student
 
-Log in at `/login` — you land on `/student` (attendance rate + day-by-day history). **Report card** is the other tab, at `/student/grades` — your grades grouped by exam, each subject's score out of its max.
+Log in at `/login` — you land on `/student` (attendance rate + day-by-day history). **Report card** (`/student/grades`) shows your grades grouped by exam, each subject's score out of its max. **Fees** (`/student/fees`) shows your invoices — amount due, amount paid, status, due date.
 
 ## Parent
 
