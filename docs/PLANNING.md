@@ -1,6 +1,6 @@
 # Vxnald — Project Plan
 
-See also: [`BENCHMARKING.md`](./BENCHMARKING.md) (competitive research) and [`USER_SCENARIOS.md`](./USER_SCENARIOS.md) (persona scenarios) — both fed into the roadmap and open decisions below. The pre-implementation `TECHNICAL_DESIGN.md` (project structure/schema/endpoints as originally planned before Phase 0) was removed once it drifted out of sync with the real, built system — the actual code plus `BUILD_LOG.md` and the `PHASE*_CHECKLIST.md` files are the authoritative record of what got built.
+The competitive research and persona scenarios that fed the roadmap and open decisions below used to live in separate `BENCHMARKING.md`/`USER_SCENARIOS.md` files; both are folded in as appendices (§9, §10) now that the decisions they informed are resolved, so there's one less pair of files to keep in sync. The pre-implementation `TECHNICAL_DESIGN.md` (project structure/schema/endpoints as originally planned before Phase 0) was removed outright once it drifted out of sync with the real, built system — the actual code plus `BUILD_LOG.md` and the `PHASE*_CHECKLIST.md` files are the authoritative record of what got built.
 
 ## 1. Overview
 
@@ -155,3 +155,86 @@ Each phase should end with something usable end-to-end (not just backend) — e.
 ## 8. Next step
 
 Phases 0–7 (foundations, people & academic structure, attendance, grades & report cards, fees & payments, public school website, tenant onboarding & platform billing, and dashboards/notifications/parent portal/exports) are all built and verified end-to-end — see `PHASE0_CHECKLIST.md` through `PHASE7_CHECKLIST.md`. That's the full roadmap in section 5 — remaining work is refinement/polish (e.g. closing the known gaps noted in each phase's checklist) rather than a new phase, unless new scope gets added to the roadmap.
+
+## 9. Appendix A — Competitive benchmark
+
+*(Formerly `BENCHMARKING.md`. Researched 2026-08-16 — a snapshot of the market, not exhaustive; revisit before any future pricing/launch decisions.)*
+
+### Competitor table
+
+| Product | Target market | Standout features | Website/CMS bundled with core SIS? |
+|---|---|---|---|
+| PowerSchool SIS | Large US K-12 districts | Deep SIS depth, compliance/state reporting, district-scale analytics | No |
+| Infinite Campus | Large US K-12 districts | State reporting compliance, parent portal | No |
+| Gradelink | Small–mid private/charter/faith-based K-12 | All-in-one grading, attendance, admissions, billing, communication; high satisfaction | No |
+| Alma | Mid-size K-12, modern UX focus | Clean dashboards, integrates with Google Classroom/Canvas | No |
+| ManageBac / Veracross | International/IB schools | Curriculum planning, admissions/advancement | No (Veracross sells site tools via partners) |
+| Fedena | Emerging markets (Asia/Africa), modular | Modular add-ons, ERP-style, affordable | Partial, via add-on |
+| OpenEduCat | Budget-conscious schools/colleges, open-source | Odoo-based, free/open core, extensible | No |
+| Blackbaud School Website System | US private/independent schools | Dedicated CMS specifically for school websites, ties into Blackbaud SIS | Yes, but sold as a **separate** product |
+| eSchool SaaS / Mighty School Pro / Exattosoft | Budget multi-branch SaaS (marketplace products, emerging markets) | Multi-branch, website builder/CMS genuinely bundled into the core admin panel | Yes, bundled |
+
+### Pricing norms
+
+- Dominant model: per-student, roughly $2–$15/student/month (some vendors quote per-year instead — terminology is inconsistent across the market, worth being explicit in our own pricing page).
+- Small schools: a few hundred dollars/year at the low end. Mid-size schools: commonly $3,000–$20,000/year all-in (license + implementation + training + support).
+- Hidden costs called out repeatedly in reviews: data migration, customization, annual price increases.
+
+### Gaps / opportunities relevant to our plan
+
+1. **Bundled website is a real differentiator, not a novelty.** The established "serious" players (PowerSchool, Alma, Gradelink, ManageBac, Veracross) don't bundle a public website — Blackbaud sells it as a separate product. Only budget/marketplace SaaS products bundle it natively. Confirms Phase 5 was a genuine wedge, especially against the premium tier.
+2. **Per-student pricing is the top complaint.** Hidden costs and complexity are called out across nearly every pricing-comparison source. A transparent flat/tiered price (§7's now-resolved pricing decision) is a real selling point against the norm, particularly for small schools who feel priced out.
+3. **Small/single-campus schools are treated as an afterthought** by district-first products. Explicitly targeting small independent schools as the primary market (not enterprise districts) is a clearer wedge than competing head-on with PowerSchool/Infinite Campus.
+4. **UX complaints are common**; Alma's "modern UX without enterprise bloat" is specifically called out as its differentiator. Next.js + shadcn/ui gave a real shot at this by keeping the dashboards deliberately simple.
+5. **Data migration/onboarding friction is a recurring hidden cost.** Phase 6 onboarding needed CSV import for existing student/teacher rosters, not just a signup form — first impression matters for a school switching from spreadsheets or a competitor. (Landed in Phase 1 instead, once it became clear roster import was needed before onboarding even started.)
+6. **Parent communication/visibility is a headline feature across nearly every competitor** (Gradelink and Alma both lead with family portals), more than the roadmap originally weighted it — see Appendix B below. Prompted reconsidering whether Parent portal should move earlier than Phase 7 (it stayed in Phase 7 — see §7's resolved note).
+
+Sources: [Top 15 Best School Management Software 2026](https://www.softwaretestinghelp.com/best-school-management-software/), [15 best school management software 2026](https://www.guideflow.com/blog/school-management-software), [Blackbaud School Website System](https://www.blackbaud.com/products/school-website-cms), [eSchool SaaS](https://codecanyon.net/item/eschool-saas-school-management-system-with-student-parents-teacher-flutter-app-laravel-admin/49307764), [Mighty School Pro](https://codecanyon.net/item/mighty-school-pro-school-management-system-erp-multibranch-saas-all-in-one/57385565), [How Much Does School Management Software Cost in 2026](https://www.classe365.com/blog/how-much-does-school-management-software-cost-in-2026/), [OpenEduCat Buyer's Guide 2026](https://openeducat.org/articles/school-management-software-buyers-guide/), [SchoolCues pricing facts](https://www.schoolcues.com/blog/common-facts-about-school-management-software-pricing/)
+
+## 10. Appendix B — User scenarios
+
+*(Formerly `USER_SCENARIOS.md`. Informed by Appendix A above. Written as "As a [role], I want to [action], so that [outcome]" — grouped by persona, roughly in the order they hit the roadmap phases. This was the input for schema/UI design, not a spec.)*
+
+### Prospective buyer (school decision-maker, pre-purchase)
+
+- As a principal/administrator shopping for a system, I want clear, upfront pricing (not a hidden per-student model I have to request a quote for), so I can evaluate cost without a sales call.
+- As a decision-maker, I want to see a demo or try a trial school, so I can judge the product before committing.
+- As a decision-maker switching from spreadsheets or another product, I want to know my existing student/teacher data can be imported, so I don't have to re-enter everything by hand.
+
+### Platform admin (the vendor)
+
+- As the platform owner, I want to create a new school (tenant) and its first admin account, so I can onboard a paying customer.
+- As the platform owner, I want to see each school's subscription/billing status at a glance, so I know who's paid and who's overdue.
+- As the platform owner, I want to suspend a non-paying school's access without deleting their data, so there's a graceful path to reactivation instead of data loss.
+
+### School admin (principal/registrar — primary day-to-day operator)
+
+- As a school admin, I want to import my existing student/teacher/class roster from a spreadsheet, so I don't start from zero on day one.
+- As a school admin, I want to set up classes, sections, subjects, and assign teachers for the term, so the school's structure is ready before teachers start using it.
+- As a school admin, I want a dashboard summarizing attendance, grades, and fee collection across the whole school, so I can spot problems without digging through individual records.
+- As a school admin, I want to edit and publish my school's public website (logo, colors, announcements, admissions info) myself, without needing a developer, so the site stays current.
+- As a school admin, I want to define fee structures and see who has and hasn't paid, so I can follow up on outstanding balances.
+- As a school admin, I want to know my own subscription is active and see my invoice history, so billing doesn't surprise me.
+
+### Teacher
+
+- As a teacher, I want to take daily attendance for my class quickly (ideally from my phone), so it doesn't eat into class time.
+- As a teacher, I want to enter grades for an exam/assessment against my class roster, so report cards generate automatically instead of being compiled by hand.
+- As a teacher, I want to see which of my students have poor attendance or falling grades, so I can flag it early.
+- As a teacher, I want to post a class announcement, so parents and students see it without me emailing individually.
+
+### Student
+
+- As a student, I want to view my own attendance history, so I know where I stand.
+- As a student, I want to view my grades and report card, so I don't have to wait for a printed copy.
+- As a student, I want to see my family's fee/payment status, so I know if something's outstanding.
+
+### Parent
+
+- As a parent, I want to see my child's attendance, grades, and fee balance in one place, so I don't have to contact the school for status updates.
+- As a parent, I want to be notified when my child is marked absent or a fee becomes due, so I find out immediately, not at the next report card.
+- As a parent, I want to see school announcements and news, so I stay informed about school events without relying on paper notices.
+
+### Open questions these scenarios raised
+
+All four are resolved now — see the corresponding entries in §7 (parent portal timing, student fee visibility, CSV roster import, notification channel) for how each was actually settled.
