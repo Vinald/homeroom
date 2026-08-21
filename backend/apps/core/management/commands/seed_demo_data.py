@@ -1,14 +1,58 @@
 import datetime
+import io
 
+from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
+from django.utils import timezone
+from PIL import Image
 
 from apps.academics.models import AcademicYear, ClassSubjectTeacher, Enrollment, SchoolClass, Section, Subject
 from apps.accounts.models import ParentProfile, StudentProfile, TeacherProfile, User
 from apps.billing.models import Plan, Subscription
 from apps.tenants.models import School
+from apps.website.models import Announcement, HeroSlide, MediaItem, Page, SiteSettings, StaffMember
 
 DEMO_PASSWORD = "password123"
 DEMO_SUBJECTS = [("MATH", "Mathematics"), ("ENG", "English")]
+
+DEMO_PAGES = [
+    ("about", "About Us", "{name} has served this community since 1990."),
+    ("admissions", "Admissions", "Applications open in August. Contact us to schedule a campus tour."),
+]
+DEMO_ANNOUNCEMENTS = [
+    ("Sports Day", "Annual sports day is next Friday."),
+    ("School reopens Sept 1", "Welcome back!"),
+]
+DEMO_HERO_SLIDES = [
+    ("Welcome to {name}", "Excellence in education since 1990.", "#8B1A1A"),
+    ("Nurturing Every Learner", "Small class sizes, dedicated teachers.", "#1A1A8B"),
+    ("A Community of Learners", "Academics, arts, and athletics for every student.", "#1A6B1A"),
+    ("Join Us Today", "Enrollment is open for the new academic year.", "#6B4E1A"),
+]
+DEMO_STAFF = [
+    ("Principal", "#8B1A1A"),
+    ("Vice Principal", "#1A1A8B"),
+    ("Head of Academics", "#1A6B1A"),
+    ("Head Teacher — Primary", "#6B4E1A"),
+    ("Sports Director", "#4E1A6B"),
+    ("School Counselor", "#1A6B6B"),
+]
+DEMO_STAFF_NAMES = ["Alex Morgan", "Jordan Lee", "Taylor Brooks", "Casey Rivera", "Morgan Kim", "Riley Chen"]
+DEMO_GALLERY = [
+    ("Sports Day", "events", "#8B1A1A"),
+    ("Science Fair", "academics", "#1A1A8B"),
+    ("Graduation Ceremony", "events", "#1A6B1A"),
+    ("Library", "campus", "#6B4E1A"),
+    ("Campus Grounds", "campus", "#4E1A6B"),
+    ("Art Exhibition", "academics", "#1A6B6B"),
+]
+
+
+def _placeholder_image(hex_color, size=(800, 500)):
+    color = tuple(int(hex_color.lstrip("#")[i : i + 2], 16) for i in (0, 2, 4))
+    buffer = io.BytesIO()
+    Image.new("RGB", size, color=color).save(buffer, format="JPEG")
+    return ContentFile(buffer.getvalue())
 
 
 class Command(BaseCommand):
@@ -124,6 +168,7 @@ class Command(BaseCommand):
         self._log(created, "parent", parent_user.email)
 
         self._seed_academics(school=school, students=students, teachers=teachers)
+        self._seed_website(school=school)
 
     def _seed_academics(self, *, school, students, teachers):
         today = datetime.date.today()
@@ -179,6 +224,69 @@ class Command(BaseCommand):
                 defaults={"section": section},
             )
             self._log(created, "enrollment", f"{student_user.email} -> {section}")
+
+    def _seed_website(self, *, school):
+        settings_obj, created = SiteSettings.objects.get_or_create(
+            school=school,
+            defaults={
+                "tagline": "Excellence in education since 1990",
+                "contact_email": f"info@{school.subdomain}.edu",
+                "address": "123 Main St",
+                "social_links": {"facebook": f"https://facebook.com/{school.subdomain}"},
+            },
+        )
+        self._log(created, "site settings", school.name)
+
+        for slug, title, body_template in DEMO_PAGES:
+            page, created = Page.objects.get_or_create(
+                school=school,
+                slug=slug,
+                defaults={
+                    "title": title,
+                    "content": body_template.format(name=school.name),
+                    "is_published": True,
+                },
+            )
+            self._log(created, "page", f"{school.name} -> {page.title}")
+
+        for title, body in DEMO_ANNOUNCEMENTS:
+            announcement, created = Announcement.objects.get_or_create(
+                school=school,
+                title=title,
+                defaults={"body": body, "is_published": True, "published_at": timezone.now()},
+            )
+            self._log(created, "announcement", f"{school.name} -> {announcement.title}")
+
+        for order, (title_template, description, color) in enumerate(DEMO_HERO_SLIDES, start=1):
+            title = title_template.format(name=school.name)
+            slide, created = HeroSlide.objects.get_or_create(
+                school=school,
+                title=title,
+                defaults={"description": description, "order": order, "is_published": True},
+            )
+            if created:
+                slide.image.save(f"hero-{school.subdomain}-{order}.jpg", _placeholder_image(color), save=True)
+            self._log(created, "hero slide", f"{school.name} -> {title}")
+
+        for order, ((title, color), name) in enumerate(zip(DEMO_STAFF, DEMO_STAFF_NAMES), start=1):
+            member, created = StaffMember.objects.get_or_create(
+                school=school,
+                name=name,
+                defaults={"title": title, "order": order, "is_published": True},
+            )
+            if created:
+                member.photo.save(f"staff-{school.subdomain}-{order}.jpg", _placeholder_image(color), save=True)
+            self._log(created, "staff member", f"{school.name} -> {name} ({title})")
+
+        for caption, category, color in DEMO_GALLERY:
+            item, created = MediaItem.objects.get_or_create(
+                school=school,
+                caption=caption,
+                defaults={"gallery_category": category, "is_published": True},
+            )
+            if created:
+                item.image.save(f"media-{school.subdomain}-{caption.lower().replace(' ', '-')}.jpg", _placeholder_image(color), save=True)
+            self._log(created, "gallery image", f"{school.name} -> {caption}")
 
     def _log(self, created, kind, identifier):
         if created:

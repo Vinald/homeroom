@@ -1,13 +1,17 @@
 "use client";
 
 import { use } from "react";
-import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { getPublicMedia, getPublicSite } from "@/lib/api/website";
+import { SiteHeader } from "@/components/site-header";
+import { getPublicMedia, getPublicPages, getPublicSite } from "@/lib/api/website";
 
 export default function SchoolSiteGalleryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const { data: site } = useQuery({ queryKey: ["public-site", slug], queryFn: () => getPublicSite(slug) });
+  const { data: pages } = useQuery({
+    queryKey: ["public-pages", slug],
+    queryFn: () => getPublicPages(slug),
+  });
   const { data: media, isLoading } = useQuery({
     queryKey: ["public-media", slug],
     queryFn: () => getPublicMedia(slug),
@@ -15,13 +19,7 @@ export default function SchoolSiteGalleryPage({ params }: { params: Promise<{ sl
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <Link href={`/site/${slug}`} className="text-lg font-semibold hover:underline">
-            {site?.name ?? "…"}
-          </Link>
-        </div>
-      </header>
+      <SiteHeader slug={slug} site={site} pages={pages} />
       <main className="mx-auto max-w-5xl px-6 py-16">
         <h1 className="text-3xl font-bold">Gallery</h1>
         {isLoading ? (

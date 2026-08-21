@@ -1,9 +1,9 @@
 "use client";
 
 import { use } from "react";
-import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { HeroSlider } from "@/components/hero-slider";
+import { SiteHeader } from "@/components/site-header";
 import {
   getPublicAnnouncements,
   getPublicHeroSlides,
@@ -48,33 +48,7 @@ export default function SchoolSiteHomePage({ params }: { params: Promise<{ slug:
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-3">
-            {site.logo && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={site.logo} alt={site.name} className="h-10 w-10 rounded object-cover" />
-            )}
-            <span className="text-lg font-semibold">{site.name}</span>
-          </div>
-          <nav className="flex gap-6 text-sm">
-            <Link href={`/site/${slug}`} className="hover:underline">
-              Home
-            </Link>
-            {pages?.map((p) => (
-              <Link key={p.slug} href={`/site/${slug}/${p.slug}`} className="hover:underline">
-                {p.title}
-              </Link>
-            ))}
-            <Link href={`/site/${slug}/gallery`} className="hover:underline">
-              Gallery
-            </Link>
-            <Link href={`/site/${slug}/contact`} className="hover:underline">
-              Contact
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader slug={slug} site={site} pages={pages} />
 
       {heroSlides && heroSlides.length > 0 ? (
         <HeroSlider slides={heroSlides} />
