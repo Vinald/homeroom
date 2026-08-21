@@ -16,7 +16,7 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 export default function ParentDashboardPage() {
-  const { data: myChildren, isLoading: childrenLoading } = useMyChildren();
+  const { data: myChildren, isLoading: childrenLoading, isError: childrenError } = useMyChildren();
   const [selected, setSelected] = useState<number | null>(null);
   const childId = selected ?? myChildren?.[0]?.id ?? null;
   const child = myChildren?.find((c) => c.id === childId);
@@ -31,7 +31,13 @@ export default function ParentDashboardPage() {
   const present = records?.filter((r) => r.status === "present").length ?? 0;
   const percent = total ? Math.round((present / total) * 100) : null;
 
-  if (!childrenLoading && myChildren?.length === 0) {
+  if (childrenLoading) {
+    return <p className="text-muted-foreground">Loading...</p>;
+  }
+  if (childrenError) {
+    return <p className="text-muted-foreground">Couldn&apos;t load your children.</p>;
+  }
+  if (myChildren?.length === 0) {
     return <p className="text-muted-foreground">No children are linked to your account yet.</p>;
   }
 

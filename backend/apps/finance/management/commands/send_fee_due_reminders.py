@@ -23,7 +23,6 @@ class Command(BaseCommand):
             status__in=[Invoice.Status.UNPAID, Invoice.Status.PARTIAL], due_date__lte=cutoff
         ).select_related("student__user", "fee_structure")
 
-        for invoice in invoices:
-            notify_fee_due(invoice)
+        sent = sum(notify_fee_due(invoice) for invoice in invoices)
 
-        self.stdout.write(self.style.SUCCESS(f"Sent {invoices.count()} fee-due reminder(s)."))
+        self.stdout.write(self.style.SUCCESS(f"Sent {sent} fee-due reminder(s)."))

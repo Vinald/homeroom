@@ -26,6 +26,11 @@ class GradeSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["school", "entered_by"]
 
+    def validate_max_score(self, value):
+        if value <= 0:
+            raise serializers.ValidationError("Max score must be greater than zero.")
+        return value
+
     def validate(self, attrs):
         score = attrs.get("score", getattr(self.instance, "score", None))
         max_score = attrs.get("max_score", getattr(self.instance, "max_score", None))
@@ -46,3 +51,8 @@ class BulkGradeSerializer(serializers.Serializer):
     subject = serializers.IntegerField()
     max_score = serializers.DecimalField(max_digits=6, decimal_places=2, default=100)
     records = BulkGradeEntrySerializer(many=True)
+
+    def validate_max_score(self, value):
+        if value <= 0:
+            raise serializers.ValidationError("Max score must be greater than zero.")
+        return value

@@ -45,10 +45,13 @@ async function refreshAccessToken(): Promise<string | null> {
   return refreshPromise;
 }
 
-async function request<T>(
+// Shared auth-header + 401-refresh-and-retry logic for both JSON and blob
+// requests — request() and requestBlob() differ only in how they read the
+// body of the resulting response.
+async function fetchWithAuth(
   path: string,
   options: RequestInit & { auth?: boolean; _retried?: boolean } = {}
-): Promise<T> {
+): Promise<Response> {
   const { auth = true, headers, _retried = false, ...rest } = options;
   const isFormData = rest.body instanceof FormData;
   const finalHeaders: Record<string, string> = {
@@ -66,7 +69,7 @@ async function request<T>(
   if (res.status === 401 && auth && !_retried) {
     const newAccess = await refreshAccessToken();
     if (newAccess) {
-      return request<T>(path, { ...options, headers, _retried: true });
+      return fetchWithAuth(path, { ...options, headers, _retried: true });
     }
   }
 
@@ -75,6 +78,14 @@ async function request<T>(
     throw new ApiError(res.status, body.detail ?? JSON.stringify(body));
   }
 
+  return res;
+}
+
+async function request<T>(
+  path: string,
+  options: RequestInit & { auth?: boolean; _retried?: boolean } = {}
+): Promise<T> {
+  const res = await fetchWithAuth(path, options);
   if (res.status === 205 || res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
 }
@@ -83,36 +94,23 @@ async function requestBlob(
   path: string,
   options: RequestInit & { auth?: boolean; _retried?: boolean } = {}
 ): Promise<Blob> {
-  const { auth = true, headers, _retried = false, ...rest } = options;
-  const finalHeaders: Record<string, string> = { ...(headers as Record<string, string>) };
-
-  if (auth) {
-    const token = getAccessToken();
-    if (token) finalHeaders["Authorization"] = `Bearer ${token}`;
-  }
-
-  const res = await fetch(`${API_BASE_URL}${path}`, { ...rest, headers: finalHeaders });
-
-  if (res.status === 401 && auth && !_retried) {
-    const newAccess = await refreshAccessToken();
-    if (newAccess) {
-      return requestBlob(path, { ...options, headers, _retried: true });
-    }
-  }
-
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new ApiError(res.status, body.detail ?? JSON.stringify(body));
-  }
-
+  const res = await fetchWithAuth(path, options);
   return res.blob();
 }
 
 // Downloads an authenticated endpoint's response as a file — plain <a href>
 // links can't carry the Authorization header, so this fetches the blob
-// first and triggers the save via a throwaway, invisible anchor.
+// first and triggers the save via a throwaway, invisible anchor. Every call
+// site is a bare onClick with no local error state, so failures are
+// surfaced here (alert) rather than silently swallowed.
 export async function downloadFile(path: string, filename: string) {
-  const blob = await requestBlob(path);
+  let blob: Blob;
+  try {
+    blob = await requestBlob(path);
+  } catch (err) {
+    alert(`Couldn't download the file: ${errorMessage(err)}`);
+    return;
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

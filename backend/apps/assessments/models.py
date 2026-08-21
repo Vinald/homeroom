@@ -42,7 +42,10 @@ class Grade(TenantScopedModel):
         constraints = [
             models.UniqueConstraint(
                 fields=["exam", "student", "subject"], name="unique_grade_per_exam_student_subject"
-            )
+            ),
+            models.CheckConstraint(
+                condition=models.Q(max_score__gt=0), name="grade_max_score_positive"
+            ),
         ]
 
     def __str__(self):

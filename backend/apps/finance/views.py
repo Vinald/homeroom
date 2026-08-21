@@ -79,6 +79,8 @@ class InvoiceViewSet(TenantScopedModelViewSet):
     def student_invoices(self, request, student_id=None):
         student = get_object_or_404(StudentProfile, pk=student_id)
         user = request.user
+        if user.role == user.Role.STUDENT and student.user_id != user.id:
+            raise PermissionDenied("You can only view your own invoices.")
         if user.role == user.Role.PARENT and not is_parent_of(user, student):
             raise PermissionDenied("You can only view your own child's invoices.")
         if user.role != user.Role.PLATFORM_ADMIN and student.school_id != user.school_id:

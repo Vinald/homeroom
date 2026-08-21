@@ -14,7 +14,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from apps.core.viewsets import TenantScopedModelViewSet
 from apps.tenants.models import School
 
-from .models import StudentProfile, TeacherProfile, User
+from .models import ParentProfile, StudentProfile, TeacherProfile, User
 from .serializers import CurrentUserSerializer, StudentSerializer, TeacherSerializer
 
 
@@ -57,7 +57,10 @@ class MyChildrenView(APIView):
         user = request.user
         if user.role != User.Role.PARENT:
             raise PermissionDenied("Only parents can use this endpoint.")
-        children = user.parent_profile.children.select_related("user").all()
+        parent_profile = ParentProfile.objects.filter(user=user).first()
+        if parent_profile is None:
+            return Response([])
+        children = parent_profile.children.select_related("user").all()
         return Response(StudentSerializer(children, many=True).data)
 
 

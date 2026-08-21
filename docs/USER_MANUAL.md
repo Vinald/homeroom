@@ -52,7 +52,7 @@ Log in at `/login` — you land on `/school-admin`, a dashboard showing counts o
 - **`/school-admin/website`** — edit your public school website: site settings (tagline, contact email/phone, address, Facebook/Instagram links), add pages (About, Admissions, etc. — each has a **Publish**/**Unpublish** toggle; only published ones are visible to the public), and announcements (same publish toggle). Click **Preview public site** at the top to see it live.
 - **`/school-admin/billing`** — read-only: your current plan, subscription status, price, student limit, and when the current billing period ends. To change plans, contact the platform admin for now (there's no self-serve upgrade/downgrade flow yet).
 
-The same actions are available directly via the API if you'd rather script something (e.g. a larger CSV import) — see `TECHNICAL_DESIGN.md` for the full endpoint list, all under `/api/v1/`.
+The same actions are available directly via the API if you'd rather script something (e.g. a larger CSV import) — all endpoints are under `/api/v1/`; the exact paths are called out throughout this manual and `BUILD_LOG.md`.
 
 ## Your school's public website
 

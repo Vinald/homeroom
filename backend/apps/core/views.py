@@ -40,7 +40,7 @@ class DashboardSummaryView(APIView):
         total_days = attendance.count()
         present_days = attendance.filter(status=AttendanceRecord.Status.PRESENT).count()
 
-        grades = Grade.objects.filter(school=school)
+        grades = Grade.objects.filter(school=school, max_score__gt=0)
         current_grades = grades.filter(exam__academic_year__is_current=True)
         if current_grades.exists():
             grades = current_grades

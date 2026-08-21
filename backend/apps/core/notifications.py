@@ -6,14 +6,14 @@ def _parent_emails(student):
     return list(student.parents.values_list("user__email", flat=True))
 
 
-def notify_absence(record):
-    """Email every linked parent when a student is marked absent."""
+def notify_absence(record) -> bool:
+    """Email every linked parent when a student is marked absent. Returns whether an email was sent."""
     if record.status != record.Status.ABSENT:
-        return
+        return False
     student = record.student
     parent_emails = _parent_emails(student)
     if not parent_emails:
-        return
+        return False
 
     name = f"{student.user.first_name} {student.user.last_name}"
     subject = f"{name} was marked absent on {record.date}"
@@ -21,14 +21,15 @@ def notify_absence(record):
     if record.remarks:
         message += f"\n\nRemarks: {record.remarks}"
     send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, parent_emails, fail_silently=True)
+    return True
 
 
-def notify_fee_due(invoice):
-    """Email every linked parent that an invoice is due/overdue."""
+def notify_fee_due(invoice) -> bool:
+    """Email every linked parent that an invoice is due/overdue. Returns whether an email was sent."""
     student = invoice.student
     parent_emails = _parent_emails(student)
     if not parent_emails:
-        return
+        return False
 
     name = f"{student.user.first_name} {student.user.last_name}"
     outstanding = invoice.amount_due - invoice.amount_paid
@@ -41,3 +42,4 @@ def notify_fee_due(invoice):
         f"Outstanding: {outstanding}"
     )
     send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, parent_emails, fail_silently=True)
+    return True

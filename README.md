@@ -2,12 +2,13 @@
 
 Vxnald is a multi-tenant school management SaaS — one platform serving many schools, each with its
 own isolated data and its own public-facing website bundled in. It covers the day-to-day of running
-a school (students, classes, attendance, grades/report cards, fees) alongside the SaaS side of
-running the *platform* (self-serve school signup, subscription plans, Stripe billing).
+a school (students, classes, attendance, grades/report cards, fees, parent visibility) alongside the
+SaaS side of running the *platform* (self-serve school signup, subscription plans, Stripe billing).
 
-Solo-built, casual pace, no hard deadline — see [`docs/PLANNING.md`](docs/PLANNING.md) for the full
-roadmap and design decisions, and [`docs/BUILD_LOG.md`](docs/BUILD_LOG.md) for a narrative of how it
-got built, phase by phase.
+Solo-built, casual pace, no hard deadline. The full 8-phase roadmap (see
+[`docs/PLANNING.md`](docs/PLANNING.md)) is built and verified end-to-end — see
+[`docs/BUILD_LOG.md`](docs/BUILD_LOG.md) for a narrative of how it got built, phase by phase, and
+the `docs/PHASE*_CHECKLIST.md` files for the itemized, checkbox-level record of each phase.
 
 ## Stack
 
@@ -28,6 +29,10 @@ got built, phase by phase.
 | Fees & payments | Fee structures, generated invoices, payment recording, collection reports |
 | Public school website | Per-school site settings, pages, announcements — live at `/site/<subdomain>`, no login needed |
 | Tenant onboarding & billing | Self-serve signup (`/signup`) with tiered plans, Stripe checkout, platform-admin school management |
+| Parent portal | Read-only access to a parent's own children's attendance, grades, and fees, plus school announcements |
+| Dashboards | Real school-wide summaries (attendance %, grade average, fee collection %) on the school-admin overview |
+| Notifications | Email alerts to parents on absence and fee-due/overdue invoices (console-logged in dev, real SMTP optional) |
+| Data export | PDF report cards and fee receipts, CSV attendance/fee-collection reports |
 
 ## Running it locally
 
@@ -63,10 +68,9 @@ for wiring up real Stripe test-mode keys.
 school-magament-system/
 ├── backend/     # Django + DRF API
 ├── frontend/    # Next.js app (dashboards, public marketing/signup, per-school public sites)
-├── docs/        # Planning, technical design, build log, per-phase checklists, user manual
+├── docs/        # Planning, build log, per-phase checklists, user manual
 └── docker-compose.yml
 ```
 
-See [`docs/TECHNICAL_DESIGN.md`](docs/TECHNICAL_DESIGN.md) for the detailed app/schema/endpoint
-breakdown, and the `docs/PHASE*_CHECKLIST.md` files for what's verified working at each stage of
-the build.
+See [`docs/USER_MANUAL.md`](docs/USER_MANUAL.md) for what each role can do and the endpoints behind
+it, and the `docs/PHASE*_CHECKLIST.md` files for what's verified working at each stage of the build.

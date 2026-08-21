@@ -1,6 +1,6 @@
 # Vxnald — Project Plan
 
-See also: [`BENCHMARKING.md`](./BENCHMARKING.md) (competitive research), [`USER_SCENARIOS.md`](./USER_SCENARIOS.md) (persona scenarios), and [`TECHNICAL_DESIGN.md`](./TECHNICAL_DESIGN.md) (detailed project structure, DB schema, Django apps, and API endpoints) — all feed into the roadmap and open decisions below.
+See also: [`BENCHMARKING.md`](./BENCHMARKING.md) (competitive research) and [`USER_SCENARIOS.md`](./USER_SCENARIOS.md) (persona scenarios) — both fed into the roadmap and open decisions below. The pre-implementation `TECHNICAL_DESIGN.md` (project structure/schema/endpoints as originally planned before Phase 0) was removed once it drifted out of sync with the real, built system — the actual code plus `BUILD_LOG.md` and the `PHASE*_CHECKLIST.md` files are the authoritative record of what got built.
 
 ## 1. Overview
 
