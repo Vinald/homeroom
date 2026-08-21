@@ -90,6 +90,12 @@ export const getSiteSettings = () => apiClient.request<SiteSettings>("/website/s
 export const updateSiteSettings = (data: Partial<SiteSettings>) =>
   apiClient.request<SiteSettings>("/website/settings/", { method: "PATCH", body: JSON.stringify(data) });
 
+export const updateSiteBannerImage = (banner_image: File) => {
+  const formData = new FormData();
+  formData.append("banner_image", banner_image);
+  return apiClient.request<SiteSettings>("/website/settings/", { method: "PATCH", body: formData });
+};
+
 export const listAdminPages = () => apiClient.request<Page[]>("/website/pages/");
 
 export const createPage = (data: {
@@ -102,6 +108,8 @@ export const createPage = (data: {
 
 export const updatePage = (id: number, data: Partial<Page>) =>
   apiClient.request<Page>(`/website/pages/${id}/`, { method: "PATCH", body: JSON.stringify(data) });
+
+export const deletePage = (id: number) => apiClient.request<void>(`/website/pages/${id}/`, { method: "DELETE" });
 
 export const listAdminAnnouncements = () =>
   apiClient.request<Announcement[]>("/website/announcements/");
@@ -123,6 +131,9 @@ export const updateAnnouncement = (id: number, data: Partial<Announcement>) =>
     body: JSON.stringify(data),
   });
 
+export const deleteAnnouncement = (id: number) =>
+  apiClient.request<void>(`/website/announcements/${id}/`, { method: "DELETE" });
+
 export const listAdminMedia = () => apiClient.request<MediaItem[]>("/website/media/");
 
 export const createMediaItem = (data: { image: File; caption?: string; gallery_category?: string }) => {
@@ -135,6 +146,9 @@ export const createMediaItem = (data: { image: File; caption?: string; gallery_c
 
 export const updateMediaItem = (id: number, data: Partial<MediaItem>) =>
   apiClient.request<MediaItem>(`/website/media/${id}/`, { method: "PATCH", body: JSON.stringify(data) });
+
+export const deleteMediaItem = (id: number) =>
+  apiClient.request<void>(`/website/media/${id}/`, { method: "DELETE" });
 
 export const listAdminHeroSlides = () => apiClient.request<HeroSlide[]>("/website/hero-slides/");
 
@@ -155,6 +169,9 @@ export const createHeroSlide = (data: {
 export const updateHeroSlide = (id: number, data: Partial<HeroSlide>) =>
   apiClient.request<HeroSlide>(`/website/hero-slides/${id}/`, { method: "PATCH", body: JSON.stringify(data) });
 
+export const deleteHeroSlide = (id: number) =>
+  apiClient.request<void>(`/website/hero-slides/${id}/`, { method: "DELETE" });
+
 export const listAdminStaff = () => apiClient.request<StaffMember[]>("/website/staff/");
 
 export const createStaffMember = (data: { name: string; title?: string; photo?: File; order?: number }) => {
@@ -169,7 +186,13 @@ export const createStaffMember = (data: { name: string; title?: string; photo?: 
 export const updateStaffMember = (id: number, data: Partial<StaffMember>) =>
   apiClient.request<StaffMember>(`/website/staff/${id}/`, { method: "PATCH", body: JSON.stringify(data) });
 
+export const deleteStaffMember = (id: number) =>
+  apiClient.request<void>(`/website/staff/${id}/`, { method: "DELETE" });
+
 export const listContactMessages = () => apiClient.request<ContactMessage[]>("/website/contact-messages/");
+
+export const deleteContactMessage = (id: number) =>
+  apiClient.request<void>(`/website/contact-messages/${id}/`, { method: "DELETE" });
 
 // --- Public (unauthenticated, resolved by school slug) ---
 

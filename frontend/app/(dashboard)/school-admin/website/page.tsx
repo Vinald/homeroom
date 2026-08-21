@@ -9,12 +9,19 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useCurrentUser } from "@/lib/hooks";
 import { errorMessage } from "@/lib/api-client";
+import { getMySchool, updateMySchool } from "@/lib/api/schools";
 import {
   createAnnouncement,
   createHeroSlide,
   createMediaItem,
   createPage,
   createStaffMember,
+  deleteAnnouncement,
+  deleteContactMessage,
+  deleteHeroSlide,
+  deleteMediaItem,
+  deletePage,
+  deleteStaffMember,
   getSiteSettings,
   listAdminAnnouncements,
   listAdminHeroSlides,
@@ -26,6 +33,7 @@ import {
   updateHeroSlide,
   updateMediaItem,
   updatePage,
+  updateSiteBannerImage,
   updateSiteSettings,
   updateStaffMember,
 } from "@/lib/api/website";
@@ -38,6 +46,7 @@ export default function WebsitePage() {
   const queryClient = useQueryClient();
   const { data: user } = useCurrentUser();
   const { data: settings } = useQuery({ queryKey: ["site-settings"], queryFn: getSiteSettings });
+  const { data: mySchool } = useQuery({ queryKey: ["my-school"], queryFn: getMySchool });
   const { data: pages } = useQuery({ queryKey: ["admin-pages"], queryFn: listAdminPages });
   const { data: announcements } = useQuery({
     queryKey: ["admin-announcements"],
@@ -50,6 +59,10 @@ export default function WebsitePage() {
     queryKey: ["admin-contact-messages"],
     queryFn: listContactMessages,
   });
+  const deleteMessageMutation = useMutation({
+    mutationFn: deleteContactMessage,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-contact-messages"] }),
+  });
 
   const [settingsSaved, setSettingsSaved] = useState(false);
 
@@ -58,6 +71,20 @@ export default function WebsitePage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["site-settings"] });
       setSettingsSaved(true);
+    },
+  });
+
+  const bannerMutation = useMutation({
+    mutationFn: updateSiteBannerImage,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["site-settings"] }),
+  });
+
+  const [brandingLogo, setBrandingLogo] = useState<File | null>(null);
+  const brandingMutation = useMutation({
+    mutationFn: updateMySchool,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["my-school"] });
+      setBrandingLogo(null);
     },
   });
 
@@ -77,6 +104,10 @@ export default function WebsitePage() {
       updatePage(id, { is_published }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-pages"] }),
   });
+  const deletePageMutation = useMutation({
+    mutationFn: deletePage,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-pages"] }),
+  });
 
   const [announcementForm, setAnnouncementForm] = useState({ title: "", body: "" });
   const [announcementError, setAnnouncementError] = useState<string | null>(null);
@@ -92,6 +123,10 @@ export default function WebsitePage() {
   const toggleAnnouncementMutation = useMutation({
     mutationFn: ({ id, is_published }: { id: number; is_published: boolean }) =>
       updateAnnouncement(id, { is_published, published_at: todayIsoDateTime() }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-announcements"] }),
+  });
+  const deleteAnnouncementMutation = useMutation({
+    mutationFn: deleteAnnouncement,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-announcements"] }),
   });
 
@@ -116,6 +151,10 @@ export default function WebsitePage() {
       updateHeroSlide(id, { is_published }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-hero-slides"] }),
   });
+  const deleteHeroMutation = useMutation({
+    mutationFn: deleteHeroSlide,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-hero-slides"] }),
+  });
 
   const [staffForm, setStaffForm] = useState<{
     name: string;
@@ -136,6 +175,10 @@ export default function WebsitePage() {
   const toggleStaffMutation = useMutation({
     mutationFn: ({ id, is_published }: { id: number; is_published: boolean }) =>
       updateStaffMember(id, { is_published }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-staff"] }),
+  });
+  const deleteStaffMutation = useMutation({
+    mutationFn: deleteStaffMember,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-staff"] }),
   });
 
@@ -159,6 +202,10 @@ export default function WebsitePage() {
       updateMediaItem(id, { is_published }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-media"] }),
   });
+  const deleteMediaMutation = useMutation({
+    mutationFn: deleteMediaItem,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-media"] }),
+  });
 
   const previewUrl = user?.school_subdomain ? `/site/${user.school_subdomain}` : null;
 
@@ -175,9 +222,73 @@ export default function WebsitePage() {
 
       <Card>
         <CardHeader>
+          <CardTitle>Branding</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <form
+            key={mySchool?.id ?? "loading"}
+            className="grid grid-cols-2 gap-4 md:grid-cols-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const data = new FormData(e.currentTarget);
+              brandingMutation.mutate({
+                logo: brandingLogo ?? undefined,
+                theme_primary_color: data.get("theme_primary_color") as string,
+                theme_secondary_color: data.get("theme_secondary_color") as string,
+              });
+            }}
+          >
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="logo">Logo</Label>
+              {mySchool?.logo && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={mySchool.logo} alt="Current logo" className="h-10 w-10 rounded object-cover" />
+              )}
+              <input
+                id="logo"
+                type="file"
+                accept="image/*"
+                className="text-sm"
+                onChange={(e) => setBrandingLogo(e.target.files?.[0] ?? null)}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="theme_primary_color">Primary color</Label>
+              <input
+                id="theme_primary_color"
+                name="theme_primary_color"
+                type="color"
+                defaultValue={mySchool?.theme_primary_color || "#000000"}
+                className="h-10 w-16"
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="theme_secondary_color">Secondary color</Label>
+              <input
+                id="theme_secondary_color"
+                name="theme_secondary_color"
+                type="color"
+                defaultValue={mySchool?.theme_secondary_color || "#000000"}
+                className="h-10 w-16"
+              />
+            </div>
+            <div className="col-span-full flex items-center gap-4">
+              <Button type="submit" disabled={brandingMutation.isPending}>
+                Save branding
+              </Button>
+              {brandingMutation.isSuccess && !brandingMutation.isPending && (
+                <p className="text-sm text-muted-foreground">Saved.</p>
+              )}
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
           <CardTitle>Site settings</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex flex-col gap-4">
           <form
             key={settings?.id ?? "loading"}
             className="grid grid-cols-2 gap-4 md:grid-cols-3"
@@ -234,6 +345,25 @@ export default function WebsitePage() {
               )}
             </div>
           </form>
+
+          <div className="flex flex-col gap-2 border-t pt-4">
+            <Label htmlFor="banner_image">Banner image</Label>
+            {settings?.banner_image && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={settings.banner_image} alt="Current banner" className="h-24 w-full max-w-md rounded object-cover" />
+            )}
+            <input
+              id="banner_image"
+              type="file"
+              accept="image/*"
+              className="text-sm"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) bannerMutation.mutate(file);
+              }}
+            />
+            {bannerMutation.isPending && <p className="text-sm text-muted-foreground">Uploading...</p>}
+          </div>
         </CardContent>
       </Card>
 
@@ -300,7 +430,7 @@ export default function WebsitePage() {
                   <TableCell>{page.title}</TableCell>
                   <TableCell>{page.slug}</TableCell>
                   <TableCell>{page.is_published ? "Yes" : "No"}</TableCell>
-                  <TableCell>
+                  <TableCell className="flex gap-2">
                     <Button
                       size="sm"
                       variant="outline"
@@ -309,6 +439,15 @@ export default function WebsitePage() {
                       }
                     >
                       {page.is_published ? "Unpublish" : "Publish"}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        if (confirm(`Delete "${page.title}"?`)) deletePageMutation.mutate(page.id);
+                      }}
+                    >
+                      Delete
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -371,7 +510,7 @@ export default function WebsitePage() {
                 <TableRow key={a.id}>
                   <TableCell>{a.title}</TableCell>
                   <TableCell>{a.is_published ? "Yes" : "No"}</TableCell>
-                  <TableCell>
+                  <TableCell className="flex gap-2">
                     <Button
                       size="sm"
                       variant="outline"
@@ -380,6 +519,15 @@ export default function WebsitePage() {
                       }
                     >
                       {a.is_published ? "Unpublish" : "Publish"}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        if (confirm(`Delete "${a.title}"?`)) deleteAnnouncementMutation.mutate(a.id);
+                      }}
+                    >
+                      Delete
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -468,7 +616,7 @@ export default function WebsitePage() {
                   <TableCell>{slide.title || "—"}</TableCell>
                   <TableCell>{slide.order}</TableCell>
                   <TableCell>{slide.is_published ? "Yes" : "No"}</TableCell>
-                  <TableCell>
+                  <TableCell className="flex gap-2">
                     <Button
                       size="sm"
                       variant="outline"
@@ -477,6 +625,15 @@ export default function WebsitePage() {
                       }
                     >
                       {slide.is_published ? "Unpublish" : "Publish"}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        if (confirm("Delete this hero slide?")) deleteHeroMutation.mutate(slide.id);
+                      }}
+                    >
+                      Delete
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -564,7 +721,7 @@ export default function WebsitePage() {
                   <TableCell>{member.title}</TableCell>
                   <TableCell>{member.order}</TableCell>
                   <TableCell>{member.is_published ? "Yes" : "No"}</TableCell>
-                  <TableCell>
+                  <TableCell className="flex gap-2">
                     <Button
                       size="sm"
                       variant="outline"
@@ -573,6 +730,15 @@ export default function WebsitePage() {
                       }
                     >
                       {member.is_published ? "Unpublish" : "Publish"}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        if (confirm(`Delete "${member.name}"?`)) deleteStaffMutation.mutate(member.id);
+                      }}
+                    >
+                      Delete
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -652,7 +818,7 @@ export default function WebsitePage() {
                   <TableCell>{item.caption || "—"}</TableCell>
                   <TableCell>{item.gallery_category || "—"}</TableCell>
                   <TableCell>{item.is_published ? "Yes" : "No"}</TableCell>
-                  <TableCell>
+                  <TableCell className="flex gap-2">
                     <Button
                       size="sm"
                       variant="outline"
@@ -661,6 +827,15 @@ export default function WebsitePage() {
                       }
                     >
                       {item.is_published ? "Unpublish" : "Publish"}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        if (confirm(`Delete "${item.caption || "this image"}"?`)) deleteMediaMutation.mutate(item.id);
+                      }}
+                    >
+                      Delete
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -685,6 +860,7 @@ export default function WebsitePage() {
                   <TableHead>Subject</TableHead>
                   <TableHead>Message</TableHead>
                   <TableHead>Received</TableHead>
+                  <TableHead></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -696,6 +872,17 @@ export default function WebsitePage() {
                     <TableCell>{msg.subject || "—"}</TableCell>
                     <TableCell>{msg.message}</TableCell>
                     <TableCell>{new Date(msg.submitted_at).toLocaleString()}</TableCell>
+                    <TableCell>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          if (confirm("Delete this message?")) deleteMessageMutation.mutate(msg.id);
+                        }}
+                      >
+                        Delete
+                      </Button>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

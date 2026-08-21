@@ -226,6 +226,12 @@ class Command(BaseCommand):
             self._log(created, "enrollment", f"{student_user.email} -> {section}")
 
     def _seed_website(self, *, school):
+        if not school.theme_primary_color and not school.theme_secondary_color:
+            school.theme_primary_color = "#8B1A1A"
+            school.theme_secondary_color = "#C8922A"
+            school.save(update_fields=["theme_primary_color", "theme_secondary_color"])
+            self.stdout.write(self.style.SUCCESS(f"  set brand colors: {school.name}"))
+
         settings_obj, created = SiteSettings.objects.get_or_create(
             school=school,
             defaults={

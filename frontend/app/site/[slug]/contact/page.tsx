@@ -95,7 +95,11 @@ export default function SchoolSiteContactPage({ params }: { params: Promise<{ sl
               />
             </div>
             <div className="flex items-center gap-4">
-              <Button type="submit" disabled={mutation.isPending}>
+              <Button
+                type="submit"
+                disabled={mutation.isPending}
+                style={site?.theme_primary_color ? { backgroundColor: site.theme_primary_color } : undefined}
+              >
                 {mutation.isPending ? "Sending..." : "Send message"}
               </Button>
               {validationError && <p className="text-sm text-destructive">{validationError}</p>}
