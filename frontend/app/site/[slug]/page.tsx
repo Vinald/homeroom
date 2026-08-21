@@ -3,7 +3,14 @@
 import { use } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { getPublicAnnouncements, getPublicPages, getPublicSite } from "@/lib/api/website";
+import { HeroSlider } from "@/components/hero-slider";
+import {
+  getPublicAnnouncements,
+  getPublicHeroSlides,
+  getPublicPages,
+  getPublicSite,
+  getPublicStaff,
+} from "@/lib/api/website";
 
 export default function SchoolSiteHomePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
@@ -19,6 +26,16 @@ export default function SchoolSiteHomePage({ params }: { params: Promise<{ slug:
   const { data: announcements } = useQuery({
     queryKey: ["public-announcements", slug],
     queryFn: () => getPublicAnnouncements(slug),
+    enabled: !!site,
+  });
+  const { data: heroSlides } = useQuery({
+    queryKey: ["public-hero-slides", slug],
+    queryFn: () => getPublicHeroSlides(slug),
+    enabled: !!site,
+  });
+  const { data: staff } = useQuery({
+    queryKey: ["public-staff", slug],
+    queryFn: () => getPublicStaff(slug),
     enabled: !!site,
   });
 
@@ -49,16 +66,26 @@ export default function SchoolSiteHomePage({ params }: { params: Promise<{ slug:
                 {p.title}
               </Link>
             ))}
+            <Link href={`/site/${slug}/gallery`} className="hover:underline">
+              Gallery
+            </Link>
+            <Link href={`/site/${slug}/contact`} className="hover:underline">
+              Contact
+            </Link>
           </nav>
         </div>
       </header>
 
-      <section className="border-b bg-muted/30">
-        <div className="mx-auto max-w-5xl px-6 py-24 text-center">
-          <h1 className="text-4xl font-bold tracking-tight">{site.name}</h1>
-          {site.tagline && <p className="mt-4 text-lg text-muted-foreground">{site.tagline}</p>}
-        </div>
-      </section>
+      {heroSlides && heroSlides.length > 0 ? (
+        <HeroSlider slides={heroSlides} />
+      ) : (
+        <section className="border-b bg-muted/30">
+          <div className="mx-auto max-w-5xl px-6 py-24 text-center">
+            <h1 className="text-4xl font-bold tracking-tight">{site.name}</h1>
+            {site.tagline && <p className="mt-4 text-lg text-muted-foreground">{site.tagline}</p>}
+          </div>
+        </section>
+      )}
 
       {announcements && announcements.length > 0 && (
         <section className="mx-auto max-w-5xl px-6 py-16">
@@ -73,6 +100,37 @@ export default function SchoolSiteHomePage({ params }: { params: Promise<{ slug:
                   </p>
                 )}
                 {a.body && <p className="mt-2 text-sm text-muted-foreground">{a.body}</p>}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {staff && staff.length > 0 && (
+        <section className="mx-auto max-w-5xl px-6 py-16">
+          <h2 className="text-2xl font-semibold">Our staff</h2>
+          <div className="mt-6 grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
+            {staff.map((member) => (
+              <div key={member.id} className="flex flex-col items-center text-center">
+                {member.photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={member.photo}
+                    alt={member.name}
+                    className="h-24 w-24 rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-24 w-24 items-center justify-center rounded-full bg-muted text-lg font-semibold">
+                    {member.name
+                      .split(" ")
+                      .map((n) => n[0])
+                      .join("")
+                      .slice(0, 2)
+                      .toUpperCase()}
+                  </div>
+                )}
+                <p className="mt-3 font-medium">{member.name}</p>
+                {member.title && <p className="text-sm text-muted-foreground">{member.title}</p>}
               </div>
             ))}
           </div>

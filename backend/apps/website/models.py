@@ -57,6 +57,49 @@ class MediaItem(TenantScopedModel):
     image = models.ImageField(upload_to="website_media/")
     caption = models.CharField(max_length=255, blank=True)
     gallery_category = models.CharField(max_length=64, blank=True)
+    is_published = models.BooleanField(default=False)
 
     def __str__(self):
         return self.caption or f"Media #{self.pk}"
+
+
+class HeroSlide(TenantScopedModel):
+    image = models.ImageField(upload_to="website_hero/")
+    title = models.CharField(max_length=200, blank=True)
+    description = models.CharField(max_length=500, blank=True)
+    order = models.PositiveIntegerField(default=0)
+    is_published = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return self.title or f"Hero slide #{self.pk}"
+
+
+class StaffMember(TenantScopedModel):
+    name = models.CharField(max_length=150)
+    title = models.CharField(max_length=150, blank=True)
+    photo = models.ImageField(upload_to="website_staff/", blank=True, null=True)
+    order = models.PositiveIntegerField(default=0)
+    is_published = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return self.name
+
+
+class ContactMessage(TenantScopedModel):
+    name = models.CharField(max_length=150)
+    email = models.EmailField()
+    subject = models.CharField(max_length=200, blank=True)
+    message = models.TextField()
+    submitted_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-submitted_at"]
+
+    def __str__(self):
+        return f"{self.name} <{self.email}>"

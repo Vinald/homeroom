@@ -24,6 +24,24 @@ def notify_absence(record) -> bool:
     return True
 
 
+def notify_contact_message(contact_message) -> bool:
+    """Email the school's contact address about a public website contact-form submission."""
+    from apps.website.models import SiteSettings
+
+    site_settings = SiteSettings.objects.filter(school=contact_message.school).first()
+    to_email = site_settings.contact_email if site_settings else ""
+    if not to_email:
+        return False
+
+    subject = contact_message.subject.strip() or f"New message from {contact_message.name}"
+    body = (
+        f"From: {contact_message.name} <{contact_message.email}>\n\n"
+        f"{contact_message.message}"
+    )
+    send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [to_email], fail_silently=True)
+    return True
+
+
 def notify_fee_due(invoice) -> bool:
     """Email every linked parent that an invoice is due/overdue. Returns whether an email was sent."""
     student = invoice.student
