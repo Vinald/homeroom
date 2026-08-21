@@ -5,10 +5,9 @@ own isolated data and its own public-facing website bundled in. It covers the da
 a school (students, classes, attendance, grades/report cards, fees, parent visibility) alongside the
 SaaS side of running the *platform* (self-serve school signup, subscription plans, Stripe billing).
 
-Solo-built, casual pace, no hard deadline. The full 8-phase roadmap (see
-[`docs/PLANNING.md`](docs/PLANNING.md)) is built and verified end-to-end — see
-[`docs/BUILD_LOG.md`](docs/BUILD_LOG.md) for a narrative of how it got built, phase by phase, and
-the `docs/PHASE*_CHECKLIST.md` files for the itemized, checkbox-level record of each phase.
+Solo-built, casual pace, no hard deadline. The full 8-phase roadmap is built and verified
+end-to-end — see [`MANUAL.md`](MANUAL.md) for the detailed role-by-role guide, architecture, build
+history, and known limitations.
 
 ## Stack
 
@@ -27,7 +26,7 @@ the `docs/PHASE*_CHECKLIST.md` files for the itemized, checkbox-level record of 
 | Attendance | Daily attendance by section, student self-view, admin reporting |
 | Grades & report cards | Exams, per-student/subject grade entry, computed report cards |
 | Fees & payments | Fee structures, generated invoices, payment recording, collection reports |
-| Public school website | Per-school site settings, pages, announcements — live at `/site/<subdomain>`, no login needed |
+| Public school website | Branded (logo/theme colors), hero slider, staff directory, photo gallery, pages, announcements, and a working contact form — live at `/site/<subdomain>`, no login needed |
 | Tenant onboarding & billing | Self-serve signup (`/signup`) with tiered plans, Stripe checkout, platform-admin school management |
 | Parent portal | Read-only access to a parent's own children's attendance, grades, and fees, plus school announcements |
 | Dashboards | Real school-wide summaries (attendance %, grade average, fee collection %) on the school-admin overview |
@@ -56,11 +55,10 @@ Seed some demo data (two schools, one user per role, a full academic setup):
 docker compose exec backend python manage.py seed_demo_data
 ```
 
-Every seeded account uses the password `password123` — see
-[`docs/USER_MANUAL.md`](docs/USER_MANUAL.md) for the full list of demo logins and a walkthrough of
-what each role can do. Stripe billing works out of the box without any keys (signup just activates
-the subscription directly); see the same doc and [`docs/PHASE6_CHECKLIST.md`](docs/PHASE6_CHECKLIST.md)
-for wiring up real Stripe test-mode keys.
+Every seeded account uses the password `password123` — see [`MANUAL.md`](MANUAL.md) for the full
+list of demo logins and a walkthrough of what each role can do. Stripe billing works out of the box
+without any keys (signup just activates the subscription directly); see `MANUAL.md` for wiring up
+real Stripe test-mode keys.
 
 ## Project structure
 
@@ -68,9 +66,7 @@ for wiring up real Stripe test-mode keys.
 school-magament-system/
 ├── backend/     # Django + DRF API
 ├── frontend/    # Next.js app (dashboards, public marketing/signup, per-school public sites)
-├── docs/        # Planning, build log, per-phase checklists, user manual
+├── README.md    # this file — overview & quickstart
+├── MANUAL.md    # detailed reference: role-by-role guide, architecture, known limitations
 └── docker-compose.yml
 ```
-
-See [`docs/USER_MANUAL.md`](docs/USER_MANUAL.md) for what each role can do and the endpoints behind
-it, and the `docs/PHASE*_CHECKLIST.md` files for what's verified working at each stage of the build.

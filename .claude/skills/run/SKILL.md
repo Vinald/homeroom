@@ -1,6 +1,6 @@
 ---
 name: run
-description: How to run this project's dev environment (Docker Compose — Postgres + Django backend, later + Next.js frontend) and the standing practice of keeping docs/BUILD_LOG.md updated in readable form as the build progresses. Use whenever asked to run/launch/start this app, or after landing a build step.
+description: How to run this project's dev environment (Docker Compose — Postgres + Django backend, Next.js frontend) and the standing practice of keeping MANUAL.md current as the build progresses. Use whenever asked to run/launch/start this app, or after landing a build step.
 ---
 
 # Running this project
@@ -26,13 +26,25 @@ Everything backend-related runs via Docker Compose from the start — no host-in
 
 ## Documentation practice — keep this current every time, not just at milestones
 
-Whenever a meaningful build step lands (a model added, a service wired up, a real architectural decision made — not every trivial edit), do both of these in the same commit as the change:
+The project's whole documentation surface is two files: `README.md` (pitch, stack, quickstart) and
+`MANUAL.md` (role-by-role guide, architecture, known limitations, build history, open questions).
+There's no separate build log or per-phase checklist anymore — those were consolidated into
+`MANUAL.md` once the full roadmap was built, to avoid the docs outgrowing what's actually necessary
+for using and maintaining a finished product.
 
-1. Append a short, human-readable entry to `docs/BUILD_LOG.md` — what was built, why, and any decision made along the way (e.g. "switched to Docker-first Postgres instead of a host install because..."). Write it so someone with no memory of this session can follow the story by reading top to bottom. Don't batch this up for later — write it as you go.
-2. Check off the relevant box in the current phase checklist (`docs/PHASE0_CHECKLIST.md` for now; a new one per phase after that).
-3. If the change adds or changes something an end user (any role) can actually do, update `docs/USER_MANUAL.md`'s relevant section — replace its "coming later" placeholder with real how-to content once the feature is real. Don't write manual content for features that don't exist yet.
+Whenever a meaningful change lands (a model added, a real architectural decision made, a new
+known-limitation introduced or an old one closed — not every trivial edit), update `MANUAL.md` in
+the same commit as the change:
 
-This is what keeps the build legible to a future session or the user without having to re-derive it from `git log`.
+1. If it adds or changes something an end user (any role) can actually do, update the relevant
+   role section.
+2. If it's a deliberate simplification/gap, add it to "Known limitations" (with the *why*, not just
+   the *what* — that's what lets a future session judge whether it's still acceptable).
+3. If it's a real architectural or technology choice, add a line to "How it was built."
+
+Don't write documentation for features that don't exist yet, and don't let this turn back into a
+sprawling multi-file history — one paragraph per notable decision is enough; `git log` is the
+authoritative detailed record if someone needs it.
 
 ## Known frontend gotcha
 
