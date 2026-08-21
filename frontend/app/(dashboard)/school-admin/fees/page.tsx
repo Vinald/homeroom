@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { errorMessage } from "@/lib/api-client";
+import { downloadFile, errorMessage } from "@/lib/api-client";
 import { listAcademicYears, listClasses } from "@/lib/api/academics";
 import {
   createFeeStructure,
@@ -237,20 +237,36 @@ export default function FeesPage() {
           <CardTitle>Collection report</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <Select value={reportFeeStructure} onValueChange={(v) => setReportFeeStructure(v as string)}>
-            <SelectTrigger className="w-64">
-              <SelectValue placeholder="Select a fee structure">
-                {feeStructures?.find((fs) => String(fs.id) === reportFeeStructure)?.name}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {feeStructures?.map((fs) => (
-                <SelectItem key={fs.id} value={String(fs.id)}>
-                  {fs.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className="flex items-center gap-4">
+            <Select value={reportFeeStructure} onValueChange={(v) => setReportFeeStructure(v as string)}>
+              <SelectTrigger className="w-64">
+                <SelectValue placeholder="Select a fee structure">
+                  {feeStructures?.find((fs) => String(fs.id) === reportFeeStructure)?.name}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {feeStructures?.map((fs) => (
+                  <SelectItem key={fs.id} value={String(fs.id)}>
+                    {fs.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {reportFeeStructureId && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  downloadFile(
+                    `/finance/reports/collection/export/?fee_structure=${reportFeeStructureId}`,
+                    `fee-collection-report-${reportFeeStructureId}.csv`
+                  )
+                }
+              >
+                Export CSV
+              </Button>
+            )}
+          </div>
 
           {report && (
             <>
@@ -265,6 +281,7 @@ export default function FeesPage() {
                     <TableHead>Due</TableHead>
                     <TableHead>Paid</TableHead>
                     <TableHead>Status</TableHead>
+                    <TableHead>Receipt</TableHead>
                     <TableHead>Record payment</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -275,6 +292,22 @@ export default function FeesPage() {
                       <TableCell>{row.amount_due}</TableCell>
                       <TableCell>{row.amount_paid}</TableCell>
                       <TableCell>{row.status}</TableCell>
+                      <TableCell>
+                        {row.status !== "unpaid" &&
+                          (() => {
+                            const invoice = reportInvoices?.find((inv) => inv.student === row.student_id);
+                            if (!invoice) return null;
+                            return (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => downloadFile(`/invoices/${invoice.id}/receipt/`, `receipt-${invoice.id}.pdf`)}
+                              >
+                                Download
+                              </Button>
+                            );
+                          })()}
+                      </TableCell>
                       <TableCell>
                         {row.status !== "paid" && (
                           <form

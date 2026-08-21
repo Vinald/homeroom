@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { downloadFile } from "@/lib/api-client";
 import { getSectionReport } from "@/lib/api/attendance";
 import { listMySections } from "@/lib/api/academics";
 
@@ -44,8 +46,20 @@ export default function AttendanceReportPage() {
 
       {sectionId && (
         <Card>
-          <CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Attendance by student</CardTitle>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                downloadFile(
+                  `/attendance/reports/section/${sectionId}/export/`,
+                  `attendance-report-section-${sectionId}.csv`
+                )
+              }
+            >
+              Export CSV
+            </Button>
           </CardHeader>
           <CardContent>
             {isLoading ? (

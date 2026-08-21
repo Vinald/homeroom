@@ -8,6 +8,7 @@ from apps.accounts.urls import auth_urlpatterns, people_urlpatterns
 from apps.assessments.urls import urlpatterns as assessments_urlpatterns
 from apps.attendance.urls import urlpatterns as attendance_urlpatterns
 from apps.billing.urls import urlpatterns as billing_urlpatterns
+from apps.core.urls import urlpatterns as core_urlpatterns
 from apps.finance.urls import urlpatterns as finance_urlpatterns
 from apps.tenants.urls import urlpatterns as tenants_urlpatterns
 from apps.website.urls import urlpatterns as website_urlpatterns
@@ -23,6 +24,7 @@ urlpatterns = [
     path("api/v1/", include(website_urlpatterns)),
     path("api/v1/", include(tenants_urlpatterns)),
     path("api/v1/", include(billing_urlpatterns)),
+    path("api/v1/", include(core_urlpatterns)),
 ]
 
 if settings.DEBUG:

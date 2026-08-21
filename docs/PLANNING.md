@@ -146,12 +146,12 @@ Each phase should end with something usable end-to-end (not just backend) — e.
 - **Website customization depth:** fixed template with configurable content/branding shipped in Phase 5 (logo/colors come from `School`, tagline/contact/social from `SiteSettings`, content from `Page`) — a full drag-and-drop site builder remains out of scope, as recommended here originally.
 - ~~**Pricing model**~~ — resolved in Phase 6: tiered flat plans (Starter/Growth/Enterprise, each a flat monthly price with a student-count cap), not per-student pricing — matches the differentiator flagged in `BENCHMARKING.md` (per-student pricing is the market's top complaint).
 - Multiple academic years/history retention — how far back do we need old records visible?
-- Notification channel: email only, or SMS too (adds cost/complexity)? Sharper now that parent absence/fee alerts are a named scenario in `USER_SCENARIOS.md`, not just a nice-to-have.
+- ~~**Notification channel**~~ — resolved in Phase 7 for now: email only (`apps.core.notifications`, console backend in dev, real SMTP via env vars). SMS remains a possible later addition if a customer needs it, but wasn't built — no cost/complexity taken on for a channel nothing has asked for yet.
 - Report card format/template — school-specific grading scale (letter grades vs percentages vs GPA)?
-- **Parent portal timing:** currently Phase 7, but competitor benchmarking shows parent visibility is a headline feature for nearly every rival product — worth deciding whether to pull it earlier (see `BENCHMARKING.md` gap #6, `USER_SCENARIOS.md` open questions).
+- ~~**Parent portal timing**~~ — resolved: stayed in Phase 7 rather than pulling earlier (built in normal roadmap order once Phases 1–4 gave it real student data to attach to) — see `PHASE7_CHECKLIST.md`.
 - ~~**CSV roster import**~~ — resolved: landed in Phase 1 as `POST /api/v1/students/import/` (see `BUILD_LOG.md`, `USER_MANUAL.md`).
-- ~~**Student fee visibility**~~ — resolved in Phase 4: students see their own invoices read-only (`GET /invoices/me/`, `/student/fees`), same pattern as attendance/grades. Parent portal still deferred (Phase 7 or earlier, per the open decision above).
+- ~~**Student fee visibility**~~ — resolved in Phase 4: students see their own invoices read-only (`GET /invoices/me/`, `/student/fees`), same pattern as attendance/grades.
 
 ## 8. Next step
 
-Phases 0–6 (foundations, people & academic structure, attendance, grades & report cards, fees & payments, public school website, tenant onboarding & platform billing) are all built and verified end-to-end — see `PHASE0_CHECKLIST.md` through `PHASE6_CHECKLIST.md`. Phase 7 (dashboards/notifications/parent portal/exports) is next.
+Phases 0–7 (foundations, people & academic structure, attendance, grades & report cards, fees & payments, public school website, tenant onboarding & platform billing, and dashboards/notifications/parent portal/exports) are all built and verified end-to-end — see `PHASE0_CHECKLIST.md` through `PHASE7_CHECKLIST.md`. That's the full roadmap in section 5 — remaining work is refinement/polish (e.g. closing the known gaps noted in each phase's checklist) rather than a new phase, unless new scope gets added to the roadmap.

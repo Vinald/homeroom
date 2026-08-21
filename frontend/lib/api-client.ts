@@ -79,6 +79,50 @@ async function request<T>(
   return res.json() as Promise<T>;
 }
 
+async function requestBlob(
+  path: string,
+  options: RequestInit & { auth?: boolean; _retried?: boolean } = {}
+): Promise<Blob> {
+  const { auth = true, headers, _retried = false, ...rest } = options;
+  const finalHeaders: Record<string, string> = { ...(headers as Record<string, string>) };
+
+  if (auth) {
+    const token = getAccessToken();
+    if (token) finalHeaders["Authorization"] = `Bearer ${token}`;
+  }
+
+  const res = await fetch(`${API_BASE_URL}${path}`, { ...rest, headers: finalHeaders });
+
+  if (res.status === 401 && auth && !_retried) {
+    const newAccess = await refreshAccessToken();
+    if (newAccess) {
+      return requestBlob(path, { ...options, headers, _retried: true });
+    }
+  }
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new ApiError(res.status, body.detail ?? JSON.stringify(body));
+  }
+
+  return res.blob();
+}
+
+// Downloads an authenticated endpoint's response as a file — plain <a href>
+// links can't carry the Authorization header, so this fetches the blob
+// first and triggers the save via a throwaway, invisible anchor.
+export async function downloadFile(path: string, filename: string) {
+  const blob = await requestBlob(path);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 const ACCESS_TOKEN_KEY = "sms_access_token";
 const REFRESH_TOKEN_KEY = "sms_refresh_token";
 

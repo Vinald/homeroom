@@ -11,5 +11,6 @@ dependencies = [
     "djangorestframework-simplejwt>=5.5.1",
     "pillow>=12.3.0",
     "psycopg[binary]>=3.3.4",
+    "reportlab>=5.0.1",
     "stripe>=15.5.0",
 ]

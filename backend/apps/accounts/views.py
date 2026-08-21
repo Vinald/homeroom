@@ -4,7 +4,7 @@ import io
 from django.db import IntegrityError, transaction
 from rest_framework import generics, permissions, status
 from rest_framework.decorators import action
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -46,6 +46,19 @@ class CurrentUserView(generics.RetrieveAPIView):
 
     def get_object(self):
         return self.request.user
+
+
+class MyChildrenView(APIView):
+    """GET /api/v1/parents/me/children/ — the authenticated parent's own children."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        if user.role != User.Role.PARENT:
+            raise PermissionDenied("Only parents can use this endpoint.")
+        children = user.parent_profile.children.select_related("user").all()
+        return Response(StudentSerializer(children, many=True).data)
 
 
 class SchoolScopedPersonViewSetMixin:

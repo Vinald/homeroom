@@ -72,6 +72,9 @@ export const listInvoices = (feeStructureId?: number) =>
 
 export const getMyInvoices = () => apiClient.request<Invoice[]>("/invoices/me/");
 
+export const getStudentInvoices = (studentId: number) =>
+  apiClient.request<Invoice[]>(`/invoices/student/${studentId}/`);
+
 export const listPayments = (invoiceId: number) =>
   apiClient.request<Payment[]>(`/payments/?invoice=${invoiceId}`);
 

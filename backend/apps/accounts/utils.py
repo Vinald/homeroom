@@ -27,3 +27,8 @@ def generate_unique_email(first_name: str, last_name: str, school) -> str:
         candidate = f"{base}{suffix}@{domain}"
         suffix += 1
     return candidate
+
+
+def is_parent_of(user, student) -> bool:
+    """Whether `user` is a parent role with `student` among their linked children."""
+    return user.role == User.Role.PARENT and student.parents.filter(user=user).exists()

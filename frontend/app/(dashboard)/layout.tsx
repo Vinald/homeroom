@@ -32,6 +32,12 @@ const NAV_LINKS: Record<string, { href: string; label: string }[]> = {
     { href: "/student/grades", label: "Report card" },
     { href: "/student/fees", label: "Fees" },
   ],
+  parent: [
+    { href: "/parent", label: "Attendance" },
+    { href: "/parent/grades", label: "Report card" },
+    { href: "/parent/fees", label: "Fees" },
+    { href: "/parent/announcements", label: "Announcements" },
+  ],
 };
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {

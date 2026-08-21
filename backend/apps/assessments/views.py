@@ -1,5 +1,12 @@
+import io
+
 from django.db import transaction
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -8,6 +15,7 @@ from rest_framework.views import APIView
 
 from apps.academics.models import ClassSubjectTeacher, Section, Subject
 from apps.accounts.models import StudentProfile
+from apps.accounts.utils import is_parent_of
 from apps.attendance.models import AttendanceRecord
 from apps.core.permissions import SchoolStaffReadOnlyOrAdminWrite
 from apps.core.viewsets import TenantScopedModelViewSet
@@ -45,6 +53,8 @@ class GradeViewSet(TenantScopedModelViewSet):
             qs = qs.filter(subject_id__in=_teacher_subject_ids(user))
         elif user.role == user.Role.STUDENT:
             qs = qs.filter(student__user=user)
+        elif user.role == user.Role.PARENT:
+            qs = qs.filter(student__parents__user=user)
 
         exam_id = self.request.query_params.get("exam")
         subject_id = self.request.query_params.get("subject")
@@ -140,6 +150,20 @@ def _build_report_card(student, academic_year_id=None):
     }
 
 
+def _check_report_card_access(user, student):
+    if user.role == user.Role.STUDENT and student.user_id != user.id:
+        raise PermissionDenied("You can only view your own report card.")
+    if user.role == user.Role.PARENT and not is_parent_of(user, student):
+        raise PermissionDenied("You can only view your own child's report card.")
+    if user.role != user.Role.PLATFORM_ADMIN and student.school_id != user.school_id:
+        raise PermissionDenied("That student is not in your school.")
+    # Teacher scoping here is school-level, not subject-level — same
+    # simplification as attendance's student-history lookup (see
+    # PHASE2_CHECKLIST.md notes): any teacher can look up any student's
+    # report within their own school; writing grades is still locked
+    # to subjects they actually teach (see perform_create/bulk above).
+
+
 class ReportCardView(APIView):
     """
     GET /report-cards/student/{id}/?academic_year=<id> — grades per exam/subject
@@ -150,17 +174,7 @@ class ReportCardView(APIView):
 
     def get(self, request, student_id):
         student = get_object_or_404(StudentProfile, pk=student_id)
-        user = request.user
-        if user.role == user.Role.STUDENT and student.user_id != user.id:
-            raise PermissionDenied("You can only view your own report card.")
-        if user.role != user.Role.PLATFORM_ADMIN and student.school_id != user.school_id:
-            raise PermissionDenied("That student is not in your school.")
-        # Teacher scoping here is school-level, not subject-level — same
-        # simplification as attendance's student-history lookup (see
-        # PHASE2_CHECKLIST.md notes): any teacher can look up any student's
-        # report within their own school; writing grades is still locked
-        # to subjects they actually teach (see perform_create/bulk above).
-
+        _check_report_card_access(request.user, student)
         academic_year_id = request.query_params.get("academic_year")
         return Response(_build_report_card(student, academic_year_id))
 
@@ -176,3 +190,68 @@ class MyReportCardView(APIView):
             raise PermissionDenied("Only students can use this endpoint.")
         academic_year_id = request.query_params.get("academic_year")
         return Response(_build_report_card(user.student_profile, academic_year_id))
+
+
+def _report_card_pdf_response(report):
+    buffer = io.BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4)
+    styles = getSampleStyleSheet()
+    elements = [Paragraph(f"Report card — {report['student_name']}", styles["Title"]), Spacer(1, 12)]
+
+    attendance = report["attendance"]
+    attendance_line = f"Attendance: {attendance['present_days']} / {attendance['total_days']} days present"
+    if attendance["attendance_percent"] is not None:
+        attendance_line += f" ({attendance['attendance_percent']}%)"
+    elements.append(Paragraph(attendance_line, styles["Normal"]))
+    elements.append(Spacer(1, 12))
+
+    if not report["exams"]:
+        elements.append(Paragraph("No grades recorded yet.", styles["Normal"]))
+    for exam in report["exams"]:
+        elements.append(Paragraph(f"{exam['exam']} — {exam['term']}", styles["Heading2"]))
+        rows = [["Subject", "Score"]] + [
+            [s["subject"], f"{s['score']} / {s['max_score']}"] for s in exam["subjects"]
+        ]
+        table = Table(rows, hAlign="LEFT")
+        table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
+        elements.append(table)
+        elements.append(Spacer(1, 12))
+
+    doc.build(elements)
+    buffer.seek(0)
+    response = HttpResponse(buffer.getvalue(), content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="report-card-{report["student_id"]}.pdf"'
+    return response
+
+
+class ReportCardPdfView(APIView):
+    """GET /report-cards/student/{id}/export/?academic_year=<id> — same data as ReportCardView, as a PDF."""
+
+    permission_classes = [GradePermission]
+
+    def get(self, request, student_id):
+        student = get_object_or_404(StudentProfile, pk=student_id)
+        _check_report_card_access(request.user, student)
+        academic_year_id = request.query_params.get("academic_year")
+        return _report_card_pdf_response(_build_report_card(student, academic_year_id))
+
+
+class MyReportCardPdfView(APIView):
+    """GET /report-cards/me/export/?academic_year=<id> — the current student's own report card, as a PDF."""
+
+    permission_classes = [GradePermission]
+
+    def get(self, request):
+        user = request.user
+        if user.role != user.Role.STUDENT:
+            raise PermissionDenied("Only students can use this endpoint.")
+        academic_year_id = request.query_params.get("academic_year")
+        report = _build_report_card(user.student_profile, academic_year_id)
+        return _report_card_pdf_response(report)

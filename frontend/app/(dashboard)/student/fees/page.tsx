@@ -1,8 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { downloadFile } from "@/lib/api-client";
 import { getMyInvoices } from "@/lib/api/finance";
 
 const STATUS_LABEL: Record<string, string> = {
@@ -35,6 +37,7 @@ export default function StudentFeesPage() {
                   <TableHead>Amount paid</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Due date</TableHead>
+                  <TableHead>Receipt</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -44,6 +47,17 @@ export default function StudentFeesPage() {
                     <TableCell>{invoice.amount_paid}</TableCell>
                     <TableCell>{STATUS_LABEL[invoice.status] ?? invoice.status}</TableCell>
                     <TableCell>{invoice.due_date}</TableCell>
+                    <TableCell>
+                      {invoice.status !== "unpaid" && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => downloadFile(`/invoices/${invoice.id}/receipt/`, `receipt-${invoice.id}.pdf`)}
+                        >
+                          Download
+                        </Button>
+                      )}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
