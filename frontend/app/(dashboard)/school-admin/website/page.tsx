@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { StatusBadge } from "@/components/status-badge";
 import { useCurrentUser } from "@/lib/hooks";
 import { errorMessage } from "@/lib/api-client";
 import { getMySchool, updateMySchool } from "@/lib/api/schools";
@@ -433,7 +434,11 @@ export default function WebsitePage() {
                 <TableRow key={page.id}>
                   <TableCell>{page.title}</TableCell>
                   <TableCell>{page.slug}</TableCell>
-                  <TableCell>{page.is_published ? "Yes" : "No"}</TableCell>
+                  <TableCell>
+                    <StatusBadge tone={page.is_published ? "success" : "neutral"}>
+                      {page.is_published ? "Published" : "Draft"}
+                    </StatusBadge>
+                  </TableCell>
                   <TableCell className="flex gap-2">
                     <Button
                       size="sm"
@@ -513,7 +518,11 @@ export default function WebsitePage() {
               {announcements?.map((a) => (
                 <TableRow key={a.id}>
                   <TableCell>{a.title}</TableCell>
-                  <TableCell>{a.is_published ? "Yes" : "No"}</TableCell>
+                  <TableCell>
+                    <StatusBadge tone={a.is_published ? "success" : "neutral"}>
+                      {a.is_published ? "Published" : "Draft"}
+                    </StatusBadge>
+                  </TableCell>
                   <TableCell className="flex gap-2">
                     <Button
                       size="sm"
@@ -619,7 +628,11 @@ export default function WebsitePage() {
                 <TableRow key={slide.id}>
                   <TableCell>{slide.title || "—"}</TableCell>
                   <TableCell>{slide.order}</TableCell>
-                  <TableCell>{slide.is_published ? "Yes" : "No"}</TableCell>
+                  <TableCell>
+                    <StatusBadge tone={slide.is_published ? "success" : "neutral"}>
+                      {slide.is_published ? "Published" : "Draft"}
+                    </StatusBadge>
+                  </TableCell>
                   <TableCell className="flex gap-2">
                     <Button
                       size="sm"
@@ -724,7 +737,11 @@ export default function WebsitePage() {
                   <TableCell>{member.name}</TableCell>
                   <TableCell>{member.title}</TableCell>
                   <TableCell>{member.order}</TableCell>
-                  <TableCell>{member.is_published ? "Yes" : "No"}</TableCell>
+                  <TableCell>
+                    <StatusBadge tone={member.is_published ? "success" : "neutral"}>
+                      {member.is_published ? "Published" : "Draft"}
+                    </StatusBadge>
+                  </TableCell>
                   <TableCell className="flex gap-2">
                     <Button
                       size="sm"
@@ -821,7 +838,11 @@ export default function WebsitePage() {
                 <TableRow key={item.id}>
                   <TableCell>{item.caption || "—"}</TableCell>
                   <TableCell>{item.gallery_category || "—"}</TableCell>
-                  <TableCell>{item.is_published ? "Yes" : "No"}</TableCell>
+                  <TableCell>
+                    <StatusBadge tone={item.is_published ? "success" : "neutral"}>
+                      {item.is_published ? "Published" : "Draft"}
+                    </StatusBadge>
+                  </TableCell>
                   <TableCell className="flex gap-2">
                     <Button
                       size="sm"

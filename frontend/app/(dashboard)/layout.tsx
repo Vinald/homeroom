@@ -79,15 +79,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </div>
       </header>
       {NAV_LINKS[user.role] && (
-        <nav className="flex gap-4 border-b px-6 py-2 text-sm">
+        <nav className="flex gap-4 border-b px-6 text-sm">
           {NAV_LINKS[user.role].map((link) => (
             <Link
               key={link.href}
               href={link.href}
               className={
                 pathname === link.href
-                  ? "font-medium text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "border-b-2 border-primary py-2 font-medium text-foreground"
+                  : "border-b-2 border-transparent py-2 text-muted-foreground hover:text-foreground"
               }
             >
               {link.label}
