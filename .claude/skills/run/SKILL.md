@@ -1,6 +1,6 @@
 ---
 name: run
-description: How to run this project's dev environment (Docker Compose — Postgres + Django backend, Next.js frontend) and the standing practice of keeping MANUAL.md current as the build progresses. Use whenever asked to run/launch/start this app, or after landing a build step.
+description: How to run this project's dev environment (Docker Compose — Postgres + Django backend, Next.js frontend) and the standing practice of keeping the GitHub wiki current as the build progresses. Use whenever asked to run/launch/start this app, or after landing a build step.
 ---
 
 # Running this project
@@ -26,25 +26,35 @@ Everything backend-related runs via Docker Compose from the start — no host-in
 
 ## Documentation practice — keep this current every time, not just at milestones
 
-The project's whole documentation surface is two files: `README.md` (pitch, stack, quickstart) and
-`MANUAL.md` (role-by-role guide, architecture, known limitations, build history, open questions).
-There's no separate build log or per-phase checklist anymore — those were consolidated into
-`MANUAL.md` once the full roadmap was built, to avoid the docs outgrowing what's actually necessary
-for using and maintaining a finished product.
+`README.md` stays a simple pitch/stack/quickstart pointer. Everything detailed — role-by-role
+guides, architecture, known limitations, build log, open questions — lives on the
+[GitHub wiki](https://github.com/Vinald/school-magament-system/wiki), which is its own git repo
+(`https://github.com/Vinald/school-magament-system.wiki.git`), not a folder in this one. To edit it:
+
+```bash
+git clone https://github.com/Vinald/school-magament-system.wiki.git /tmp/vxnald-wiki
+# edit the relevant .md file(s) in /tmp/vxnald-wiki
+cd /tmp/vxnald-wiki && git add -A && git commit -m "..." && git push
+```
+
+(If the wiki has never had a page created, GitHub won't expose the clone URL until someone creates
+the first page through the web UI — a one-time, user-only step.)
 
 Whenever a meaningful change lands (a model added, a real architectural decision made, a new
-known-limitation introduced or an old one closed — not every trivial edit), update `MANUAL.md` in
-the same commit as the change:
+known-limitation introduced or an old one closed — not every trivial edit), update the relevant
+wiki page(s) in the same work session as the change:
 
 1. If it adds or changes something an end user (any role) can actually do, update the relevant
-   role section.
-2. If it's a deliberate simplification/gap, add it to "Known limitations" (with the *why*, not just
-   the *what* — that's what lets a future session judge whether it's still acceptable).
-3. If it's a real architectural or technology choice, add a line to "How it was built."
+   role-guide page.
+2. If it's a deliberate simplification/gap, add it to `Known-Limitations.md` (with the *why*, not
+   just the *what* — that's what lets a future session judge whether it's still acceptable).
+3. If it's a real architectural or technology choice, add a line to `Architecture.md` or
+   `How-It-Was-Built.md`.
+4. Link new pages from `Home.md` and `_Sidebar.md` so they're actually reachable.
 
-Don't write documentation for features that don't exist yet, and don't let this turn back into a
-sprawling multi-file history — one paragraph per notable decision is enough; `git log` is the
-authoritative detailed record if someone needs it.
+Don't write documentation for features that don't exist yet, and don't let this sprawl beyond what's
+useful — one paragraph per notable decision is enough; `git log` is the authoritative detailed
+record if someone needs it.
 
 ## Known frontend gotcha
 
