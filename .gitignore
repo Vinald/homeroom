@@ -28,6 +28,9 @@ yarn-error.log*
 # Supabase
 .supabase/
 
+# aider
+.aider*
+
 # Python / Django
 .venv/
 __pycache__/
