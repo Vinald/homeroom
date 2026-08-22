@@ -13,7 +13,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.academics.models import ClassSubjectTeacher, Section, Subject
+from apps.academics.models import ClassSubjectTeacher, Enrollment, Section, Subject
 from apps.accounts.models import StudentProfile
 from apps.accounts.utils import is_parent_of
 from apps.attendance.models import AttendanceRecord
@@ -100,6 +100,17 @@ class GradeViewSet(TenantScopedModelViewSet):
         for record in records:
             if record["score"] > max_score:
                 raise ValidationError(f"Score for student {record['student']} exceeds max score.")
+
+        enrolled_student_ids = set(
+            Enrollment.objects.filter(section=section, status=Enrollment.Status.ACTIVE).values_list(
+                "student_id", flat=True
+            )
+        )
+        unenrolled = sorted({record["student"] for record in records} - enrolled_student_ids)
+        if unenrolled:
+            raise ValidationError(
+                f"Student(s) {unenrolled} are not actively enrolled in this section."
+            )
 
         results = []
         with transaction.atomic():
