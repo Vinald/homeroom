@@ -25,6 +25,7 @@ export interface Grade {
 export interface ReportCardExam {
   exam: string;
   term: string;
+  start_date: string;
   subjects: { subject: string; score: string; max_score: string }[];
 }
 
