@@ -129,7 +129,13 @@ def _build_report_card(student, academic_year_id=None):
     exams = {}
     for grade in grades:
         exam_entry = exams.setdefault(
-            grade.exam_id, {"exam": grade.exam.name, "term": grade.exam.term, "subjects": []}
+            grade.exam_id,
+            {
+                "exam": grade.exam.name,
+                "term": grade.exam.term,
+                "start_date": grade.exam.start_date,
+                "subjects": [],
+            },
         )
         exam_entry["subjects"].append(
             {"subject": grade.subject.name, "score": grade.score, "max_score": grade.max_score}

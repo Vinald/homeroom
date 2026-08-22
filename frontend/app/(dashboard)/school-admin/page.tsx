@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { LineChartCard } from "@/components/charts/line-chart-card";
+import { DonutChartCard } from "@/components/charts/donut-chart-card";
 import { listClasses, listEnrollments } from "@/lib/api/academics";
 import { getDashboardSummary } from "@/lib/api/dashboard";
 import { listStudents } from "@/lib/api/students";
@@ -77,6 +79,35 @@ export default function SchoolAdminDashboardPage() {
           href="/school-admin/fees"
         />
       </div>
+      {summary && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <LineChartCard
+              title="Daily attendance % (last 30 days)"
+              valueLabel="Attendance"
+              yDomain={[0, 100]}
+              data={summary.attendance_trend.map((row) => ({
+                label: new Date(row.date).toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+                value: row.percent,
+              }))}
+            />
+          </div>
+          <DonutChartCard
+            title="Attendance breakdown"
+            data={summary.attendance_breakdown.map((row) => ({
+              label: row.status,
+              value: row.count,
+            }))}
+          />
+          <DonutChartCard
+            title="Fee collection"
+            data={[
+              { label: "Paid", value: summary.fee_collection.total_paid },
+              { label: "Outstanding", value: summary.fee_collection.total_outstanding },
+            ]}
+          />
+        </div>
+      )}
     </div>
   );
 }

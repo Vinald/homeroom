@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { DonutChartCard } from "@/components/charts/donut-chart-card";
 import { errorMessage } from "@/lib/api-client";
 import { AttendanceStatus, listAttendanceForSectionDate, submitBulkAttendance } from "@/lib/api/attendance";
 import { listMySections, listSectionRoster } from "@/lib/api/academics";
@@ -56,6 +57,17 @@ export default function TeacherDashboardPage() {
       "present"
     );
   }
+
+  const statusBreakdown = useMemo(() => {
+    if (!roster) return [];
+    const counts = new Map<string, number>();
+    for (const entry of roster) {
+      const status = statusFor(entry.student_id);
+      counts.set(status, (counts.get(status) ?? 0) + 1);
+    }
+    return Array.from(counts, ([label, value]) => ({ label, value }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roster, overrides, existing]);
 
   function resetForNewSelection() {
     setOverrides({});
@@ -188,6 +200,12 @@ export default function TeacherDashboardPage() {
             </form>
           </CardContent>
         </Card>
+      )}
+
+      {sectionId && roster && roster.length > 0 && (
+        <div className="max-w-sm">
+          <DonutChartCard title={`${sectionLabel} — ${date} breakdown`} data={statusBreakdown} />
+        </div>
       )}
     </div>
   );

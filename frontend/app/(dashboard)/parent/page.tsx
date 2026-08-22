@@ -5,8 +5,10 @@ import { useQuery } from "@tanstack/react-query";
 import { ChildSelect } from "@/components/child-select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { BarChartCard } from "@/components/charts/bar-chart-card";
 import { getStudentAttendanceHistory } from "@/lib/api/attendance";
 import { useMyChildren } from "@/lib/hooks";
+import { monthlyAttendancePercent } from "@/lib/chart-helpers";
 
 const STATUS_LABEL: Record<string, string> = {
   present: "Present",
@@ -59,6 +61,17 @@ export default function ParentDashboardPage() {
           </p>
         </CardContent>
       </Card>
+
+      {records && records.length > 0 && (
+        <div className="max-w-2xl">
+          <BarChartCard
+            title="Monthly attendance %"
+            valueLabel="Attendance"
+            yDomain={[0, 100]}
+            data={monthlyAttendancePercent(records)}
+          />
+        </div>
+      )}
 
       <Card>
         <CardHeader>

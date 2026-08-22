@@ -1,4 +1,4 @@
-from django.db.models import Avg, F, Sum
+from django.db.models import Avg, Count, F, Q, Sum
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -40,6 +40,24 @@ class DashboardSummaryView(APIView):
         total_days = attendance.count()
         present_days = attendance.filter(status=AttendanceRecord.Status.PRESENT).count()
 
+        trend_rows = list(
+            attendance.values("date")
+            .annotate(total=Count("id"), present=Count("id", filter=Q(status=AttendanceRecord.Status.PRESENT)))
+            .order_by("-date")[:30]
+        )
+        attendance_trend = [
+            {
+                "date": row["date"],
+                "percent": round(row["present"] / row["total"] * 100, 1) if row["total"] else None,
+            }
+            for row in reversed(trend_rows)
+        ]
+
+        attendance_breakdown = [
+            {"status": row["status"], "count": row["count"]}
+            for row in attendance.values("status").annotate(count=Count("id")).order_by("status")
+        ]
+
         grades = Grade.objects.filter(school=school, max_score__gt=0)
         current_grades = grades.filter(exam__academic_year__is_current=True)
         if current_grades.exists():
@@ -54,6 +72,8 @@ class DashboardSummaryView(APIView):
         return Response(
             {
                 "attendance_percent": round(present_days / total_days * 100, 1) if total_days else None,
+                "attendance_trend": attendance_trend,
+                "attendance_breakdown": attendance_breakdown,
                 "grade_average": round(grade_average, 1) if grade_average is not None else None,
                 "fee_collection": {
                     "total_due": total_due,

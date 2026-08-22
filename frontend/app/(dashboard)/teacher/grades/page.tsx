@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { BarChartCard } from "@/components/charts/bar-chart-card";
 import { errorMessage } from "@/lib/api-client";
 import { listMySections, listSectionRoster, listSubjects } from "@/lib/api/academics";
 import { listExams, listGradesForExamSubject, submitBulkGrades } from "@/lib/api/assessments";
@@ -53,6 +54,14 @@ export default function TeacherGradesPage() {
     if (remarksOverrides[studentId] !== undefined) return remarksOverrides[studentId];
     return existing?.find((g) => g.student === studentId)?.remarks ?? "";
   }
+
+  const scoreDistribution = useMemo(() => {
+    if (!roster) return [];
+    return roster
+      .filter((entry) => scoreFor(entry.student_id).trim() !== "")
+      .map((entry) => ({ label: entry.name, value: Number(scoreFor(entry.student_id)) }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roster, overrides, existing]);
 
   function resetForNewSelection() {
     setOverrides({});
@@ -226,6 +235,15 @@ export default function TeacherGradesPage() {
             </form>
           </CardContent>
         </Card>
+      )}
+
+      {sectionId && subjectId && examId && scoreDistribution.length > 0 && (
+        <BarChartCard
+          title="Score distribution"
+          valueLabel="Score"
+          yDomain={[0, Number(maxScore) || 100]}
+          data={scoreDistribution}
+        />
       )}
     </div>
   );

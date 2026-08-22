@@ -5,6 +5,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { BarChartCard } from "@/components/charts/bar-chart-card";
+import { DonutChartCard } from "@/components/charts/donut-chart-card";
 import { activateSchool, listSchools, suspendSchool } from "@/lib/api/schools";
 
 export default function PlatformAdminDashboardPage() {
@@ -22,6 +24,15 @@ export default function PlatformAdminDashboardPage() {
 
   const activeCount = schools?.filter((s) => s.is_active).length ?? 0;
   const totalStudents = schools?.reduce((sum, s) => sum + s.student_count, 0) ?? 0;
+
+  const studentsBySchool = schools?.map((s) => ({ label: s.name, value: s.student_count })) ?? [];
+
+  const planCounts = new Map<string, number>();
+  for (const school of schools ?? []) {
+    const plan = school.plan_name ?? "No plan";
+    planCounts.set(plan, (planCounts.get(plan) ?? 0) + 1);
+  }
+  const schoolsByPlan = Array.from(planCounts, ([label, value]) => ({ label, value }));
 
   return (
     <div className="flex flex-col gap-6">
@@ -47,6 +58,15 @@ export default function PlatformAdminDashboardPage() {
           <CardContent className="text-2xl font-semibold">{totalStudents}</CardContent>
         </Card>
       </div>
+
+      {schools && schools.length > 0 && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <BarChartCard title="Students per school" valueLabel="Students" data={studentsBySchool} />
+          </div>
+          <DonutChartCard title="Schools by plan" data={schoolsByPlan} />
+        </div>
+      )}
 
       <Card>
         <CardHeader>
