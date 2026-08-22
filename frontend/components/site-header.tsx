@@ -23,7 +23,7 @@ export function SiteHeader({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={site.logo} alt={site.name} className="h-10 w-10 rounded object-cover" />
           )}
-          <span className="text-lg font-semibold" style={accent ? { color: accent } : undefined}>
+          <span className="font-serif text-lg font-semibold" style={accent ? { color: accent } : undefined}>
             {site?.name ?? "…"}
           </span>
         </Link>

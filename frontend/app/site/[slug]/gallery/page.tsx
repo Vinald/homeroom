@@ -2,8 +2,10 @@
 
 import { use } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { SiteTopBar } from "@/components/site-topbar";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { PageBanner } from "@/components/page-banner";
 import { getPublicMedia, getPublicPages, getPublicSite } from "@/lib/api/website";
 
 export default function SchoolSiteGalleryPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -20,9 +22,10 @@ export default function SchoolSiteGalleryPage({ params }: { params: Promise<{ sl
 
   return (
     <div className="min-h-screen bg-background">
+      <SiteTopBar slug={slug} site={site} />
       <SiteHeader slug={slug} site={site} pages={pages} />
+      <PageBanner slug={slug} site={site} title="Gallery" />
       <main className="mx-auto max-w-5xl px-6 py-16">
-        <h1 className="text-3xl font-bold">Gallery</h1>
         {isLoading ? (
           <p className="mt-6 text-muted-foreground">Loading...</p>
         ) : !media || media.length === 0 ? (

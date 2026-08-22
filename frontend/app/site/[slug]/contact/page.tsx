@@ -5,8 +5,10 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SiteTopBar } from "@/components/site-topbar";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { PageBanner } from "@/components/page-banner";
 import { errorMessage } from "@/lib/api-client";
 import { getPublicPages, getPublicSite, submitContactMessage } from "@/lib/api/website";
 
@@ -41,9 +43,10 @@ export default function SchoolSiteContactPage({ params }: { params: Promise<{ sl
 
   return (
     <div className="min-h-screen bg-background">
+      <SiteTopBar slug={slug} site={site} />
       <SiteHeader slug={slug} site={site} pages={pages} />
+      <PageBanner slug={slug} site={site} title="Contact Us" />
       <main className="mx-auto max-w-2xl px-6 py-16">
-        <h1 className="text-3xl font-bold">Contact us</h1>
         {site?.contact_email && (
           <p className="mt-2 text-muted-foreground">
             Or reach us directly at <a href={`mailto:${site.contact_email}`}>{site.contact_email}</a>
