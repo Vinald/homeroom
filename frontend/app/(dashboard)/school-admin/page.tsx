@@ -21,7 +21,7 @@ function StatCard({
 }) {
   return (
     <Link href={href}>
-      <Card className="transition-colors hover:bg-muted">
+      <Card className="border-l-4 border-l-primary transition-colors hover:bg-muted">
         <CardHeader>
           <CardTitle className="text-sm font-normal text-muted-foreground">{label}</CardTitle>
         </CardHeader>

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { StatusBadge } from "@/components/status-badge";
 import { downloadFile, errorMessage } from "@/lib/api-client";
 import { listAcademicYears, listClasses } from "@/lib/api/academics";
 import {
@@ -291,7 +292,11 @@ export default function FeesPage() {
                       <TableCell>{row.student_name}</TableCell>
                       <TableCell>{row.amount_due}</TableCell>
                       <TableCell>{row.amount_paid}</TableCell>
-                      <TableCell>{row.status}</TableCell>
+                      <TableCell>
+                        <StatusBadge tone={row.status === "paid" ? "success" : row.status === "partial" ? "warning" : "danger"}>
+                          {row.status}
+                        </StatusBadge>
+                      </TableCell>
                       <TableCell>
                         {row.status !== "unpaid" &&
                           (() => {
