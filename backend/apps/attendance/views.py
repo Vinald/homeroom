@@ -5,7 +5,7 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.decorators import action
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
 from apps.academics.models import Enrollment, Section
@@ -70,6 +70,17 @@ class AttendanceViewSet(TenantScopedModelViewSet):
             raise PermissionDenied("That section is not in your school.")
         if user.role == user.Role.TEACHER and section.id not in teacher_section_ids(user):
             raise PermissionDenied("You are not assigned to this section.")
+
+        enrolled_student_ids = set(
+            Enrollment.objects.filter(section=section, status=Enrollment.Status.ACTIVE).values_list(
+                "student_id", flat=True
+            )
+        )
+        unenrolled = sorted({entry["student"] for entry in records} - enrolled_student_ids)
+        if unenrolled:
+            raise ValidationError(
+                f"Student(s) {unenrolled} are not actively enrolled in this section."
+            )
 
         results = []
         with transaction.atomic():
