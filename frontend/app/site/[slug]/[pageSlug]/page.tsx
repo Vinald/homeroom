@@ -3,6 +3,7 @@
 import { use } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 import { getPublicPage, getPublicPages, getPublicSite } from "@/lib/api/website";
 
 export default function SchoolSiteSubPage({
@@ -35,6 +36,7 @@ export default function SchoolSiteSubPage({
         <h1 className="text-3xl font-bold">{page.title}</h1>
         <p className="mt-6 whitespace-pre-wrap text-muted-foreground">{page.content}</p>
       </main>
+      <SiteFooter slug={slug} site={site} pages={pages} />
     </div>
   );
 }

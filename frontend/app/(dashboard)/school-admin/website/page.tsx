@@ -348,6 +348,10 @@ export default function WebsitePage() {
 
           <div className="flex flex-col gap-2 border-t pt-4">
             <Label htmlFor="banner_image">Banner image</Label>
+            <p className="text-sm text-muted-foreground">
+              A single fallback banner shown on your homepage only when no hero slides are
+              published. Want multiple rotating photos instead? Use the Hero slides section below.
+            </p>
             {settings?.banner_image && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={settings.banner_image} alt="Current banner" className="h-24 w-full max-w-md rounded object-cover" />
