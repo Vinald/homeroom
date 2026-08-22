@@ -3,14 +3,14 @@ name: school-mgmt-plan
 description: Ground work on this school management system repo in its architecture and known limitations (the GitHub wiki) — stack, roles, tenancy pattern, and what's deliberately left out. Use before adding features or deciding what to build next.
 ---
 
-# Vxnald — project context
+# Homeroom — project context
 
-This repo builds Vxnald, a **multi-tenant SaaS** school management system (many schools as
+This repo builds Homeroom, a **multi-tenant SaaS** school management system (many schools as
 customers, data isolated per school), each with a public-facing school website included,
 solo-built at a casual pace. The full 8-phase roadmap is built and verified end-to-end — this is a
 finished, working product, not a work-in-progress. The detailed reference (role-by-role guides,
 architecture, build log, known limitations) lives on the
-[GitHub wiki](https://github.com/Vinald/school-magament-system/wiki) — read it before starting new
+[GitHub wiki](https://github.com/Vinald/homeroom/wiki) — read it before starting new
 work. The wiki is its own separate git repo; see the `run` skill's "Documentation practice" section
 for how to clone and edit it.
 

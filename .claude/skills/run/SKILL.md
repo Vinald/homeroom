@@ -28,13 +28,13 @@ Everything backend-related runs via Docker Compose from the start — no host-in
 
 `README.md` stays a simple pitch/stack/quickstart pointer. Everything detailed — role-by-role
 guides, architecture, known limitations, build log, open questions — lives on the
-[GitHub wiki](https://github.com/Vinald/school-magament-system/wiki), which is its own git repo
-(`https://github.com/Vinald/school-magament-system.wiki.git`), not a folder in this one. To edit it:
+[GitHub wiki](https://github.com/Vinald/homeroom/wiki), which is its own git repo
+(`https://github.com/Vinald/homeroom.wiki.git`), not a folder in this one. To edit it:
 
 ```bash
-git clone https://github.com/Vinald/school-magament-system.wiki.git /tmp/vxnald-wiki
-# edit the relevant .md file(s) in /tmp/vxnald-wiki
-cd /tmp/vxnald-wiki && git add -A && git commit -m "..." && git push
+git clone https://github.com/Vinald/homeroom.wiki.git /tmp/homeroom-wiki
+# edit the relevant .md file(s) in /tmp/homeroom-wiki
+cd /tmp/homeroom-wiki && git add -A && git commit -m "..." && git push
 ```
 
 (If the wiki has never had a page created, GitHub won't expose the clone URL until someone creates

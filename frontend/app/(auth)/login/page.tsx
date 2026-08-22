@@ -36,7 +36,7 @@ export default function LoginPage() {
     <main className="flex flex-1 items-center justify-center p-6">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle>Vxnald</CardTitle>
+          <CardTitle>Homeroom</CardTitle>
           <p className="text-sm text-muted-foreground">Sign in</p>
         </CardHeader>
         <CardContent>

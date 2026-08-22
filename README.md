@@ -1,13 +1,13 @@
-# Vxnald
+# Homeroom
 
-Vxnald is a multi-tenant school management SaaS — one platform serving many schools, each with its
+Homeroom is a multi-tenant school management SaaS — one platform serving many schools, each with its
 own isolated data and its own public-facing website bundled in. It covers the day-to-day of running
 a school (students, classes, attendance, grades/report cards, fees, parent visibility) alongside the
 SaaS side of running the *platform* (self-serve school signup, subscription plans, Stripe billing).
 
 Solo-built, casual pace, no hard deadline. The full 8-phase roadmap is built and verified
 end-to-end. **Full documentation lives on the
-[wiki](https://github.com/Vinald/school-magament-system/wiki)** — role-by-role guides, architecture,
+[wiki](https://github.com/Vinald/homeroom/wiki)** — role-by-role guides, architecture,
 build history, known limitations, and open questions.
 
 ## Stack
@@ -23,8 +23,8 @@ build history, known limitations, and open questions.
 Requires Docker.
 
 ```bash
-git clone https://github.com/Vinald/school-magament-system.git
-cd school-magament-system
+git clone https://github.com/Vinald/homeroom.git
+cd homeroom
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
 docker compose up -d
@@ -36,13 +36,13 @@ docker compose exec backend python manage.py seed_demo_data
 - Backend API: [http://localhost:8000/api/v1/](http://localhost:8000/api/v1/)
 - Django admin: [http://localhost:8000/admin/](http://localhost:8000/admin/)
 
-See the wiki's [Getting Started](https://github.com/Vinald/school-magament-system/wiki/Getting-Started)
+See the wiki's [Getting Started](https://github.com/Vinald/homeroom/wiki/Getting-Started)
 page for demo account logins and a walkthrough of what each role can do.
 
 ## Project structure
 
 ```
-school-magament-system/
+homeroom/
 ├── backend/     # Django + DRF API
 ├── frontend/    # Next.js app (dashboards, public marketing/signup, per-school public sites)
 ├── README.md    # this file

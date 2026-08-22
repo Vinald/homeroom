@@ -10,8 +10,8 @@ def generate_temp_password() -> str:
 
 def generate_unique_email(first_name: str, last_name: str, school) -> str:
     """
-    firstname.lastname@<school-subdomain>.vxnald.local, deduplicated with a
-    numeric suffix on collision. `.vxnald.local` since these are login
+    firstname.lastname@<school-subdomain>.homeroom.local, deduplicated with a
+    numeric suffix on collision. `.homeroom.local` since these are login
     identifiers, not real deliverable addresses — no email sending is set
     up yet, and this keeps auto-generated addresses from ever colliding
     with someone's real email.
@@ -19,7 +19,7 @@ def generate_unique_email(first_name: str, last_name: str, school) -> str:
     first = slugify(first_name) or "user"
     last = slugify(last_name)
     base = f"{first}.{last}" if last else first
-    domain = f"{school.subdomain}.vxnald.local"
+    domain = f"{school.subdomain}.homeroom.local"
 
     candidate = f"{base}@{domain}"
     suffix = 2

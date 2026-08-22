@@ -53,7 +53,7 @@ export default function SignupPage() {
   return (
     <main className="mx-auto flex max-w-3xl flex-1 flex-col gap-6 p-6">
       <div className="text-center">
-        <h1 className="text-2xl font-semibold">Set up your school on Vxnald</h1>
+        <h1 className="text-2xl font-semibold">Set up your school on Homeroom</h1>
         <p className="text-sm text-muted-foreground">
           Already have an account? <Link href="/login" className="underline">Sign in</Link>
         </p>
