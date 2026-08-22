@@ -3,6 +3,7 @@
 import { use } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 import { getPublicMedia, getPublicPages, getPublicSite } from "@/lib/api/website";
 
 export default function SchoolSiteGalleryPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -44,6 +45,7 @@ export default function SchoolSiteGalleryPage({ params }: { params: Promise<{ sl
           </div>
         )}
       </main>
+      <SiteFooter slug={slug} site={site} pages={pages} />
     </div>
   );
 }

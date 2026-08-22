@@ -4,6 +4,7 @@ import { use } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { HeroSlider } from "@/components/hero-slider";
 import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 import {
   getPublicAnnouncements,
   getPublicHeroSlides,
@@ -53,10 +54,29 @@ export default function SchoolSiteHomePage({ params }: { params: Promise<{ slug:
       {heroSlides && heroSlides.length > 0 ? (
         <HeroSlider slides={heroSlides} />
       ) : (
-        <section className="border-b bg-muted/30">
+        <section
+          className="border-b bg-muted/30 bg-cover bg-center"
+          style={
+            site.banner_image
+              ? {
+                  backgroundImage: `linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url(${site.banner_image})`,
+                }
+              : undefined
+          }
+        >
           <div className="mx-auto max-w-5xl px-6 py-24 text-center">
-            <h1 className="text-4xl font-bold tracking-tight">{site.name}</h1>
-            {site.tagline && <p className="mt-4 text-lg text-muted-foreground">{site.tagline}</p>}
+            <h1
+              className={`text-4xl font-bold tracking-tight ${site.banner_image ? "text-white" : ""}`}
+            >
+              {site.name}
+            </h1>
+            {site.tagline && (
+              <p
+                className={`mt-4 text-lg ${site.banner_image ? "text-white/90" : "text-muted-foreground"}`}
+              >
+                {site.tagline}
+              </p>
+            )}
           </div>
         </section>
       )}
@@ -111,29 +131,7 @@ export default function SchoolSiteHomePage({ params }: { params: Promise<{ slug:
         </section>
       )}
 
-      <footer className="border-t">
-        <div className="mx-auto max-w-5xl px-6 py-10 text-sm text-muted-foreground">
-          {site.address && <p>{site.address}</p>}
-          <div className="mt-2 flex gap-4">
-            {site.contact_email && <a href={`mailto:${site.contact_email}`}>{site.contact_email}</a>}
-            {site.contact_phone && <span>{site.contact_phone}</span>}
-          </div>
-          {(site.social_links.facebook || site.social_links.instagram) && (
-            <div className="mt-2 flex gap-4">
-              {site.social_links.facebook && (
-                <a href={site.social_links.facebook} target="_blank" rel="noreferrer">
-                  Facebook
-                </a>
-              )}
-              {site.social_links.instagram && (
-                <a href={site.social_links.instagram} target="_blank" rel="noreferrer">
-                  Instagram
-                </a>
-              )}
-            </div>
-          )}
-        </div>
-      </footer>
+      <SiteFooter slug={slug} site={site} pages={pages} />
     </div>
   );
 }

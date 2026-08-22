@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 import { errorMessage } from "@/lib/api-client";
 import { getPublicPages, getPublicSite, submitContactMessage } from "@/lib/api/website";
 
@@ -107,6 +108,7 @@ export default function SchoolSiteContactPage({ params }: { params: Promise<{ sl
           </form>
         )}
       </main>
+      <SiteFooter slug={slug} site={site} pages={pages} />
     </div>
   );
 }
