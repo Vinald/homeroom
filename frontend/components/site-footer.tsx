@@ -10,20 +10,20 @@ export function SiteFooter({
   site: PublicSite | undefined;
   pages: Page[] | undefined;
 }) {
-  const accent = site?.theme_primary_color || undefined;
+  const accent = site?.theme_primary_color || "var(--primary)";
   const hasSocial = site?.social_links.facebook || site?.social_links.instagram;
   const initial = site?.name?.trim()?.[0]?.toUpperCase() ?? "H";
 
   return (
     <footer
       className="bg-neutral-950 text-neutral-400"
-      style={accent ? { borderTopWidth: 4, borderTopColor: accent } : undefined}
+      style={{ borderTopWidth: 4, borderTopColor: accent }}
     >
       <div className="mx-auto grid max-w-5xl gap-10 px-6 py-14 sm:grid-cols-3">
         <div>
           <div
             className="mb-4 flex h-11 w-11 items-center justify-center rounded-full text-lg font-bold text-white"
-            style={{ backgroundColor: accent || "var(--primary)" }}
+            style={{ backgroundColor: accent }}
           >
             {initial}
           </div>
