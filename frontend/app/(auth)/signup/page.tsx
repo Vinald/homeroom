@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { errorMessage } from "@/lib/api-client";
 import { getPlans, signup, type SignupPayload } from "@/lib/api/billing";
 import { cn } from "@/lib/utils";
@@ -51,7 +52,10 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="mx-auto flex max-w-3xl flex-1 flex-col gap-6 p-6">
+    <main className="relative mx-auto flex max-w-3xl flex-1 flex-col gap-6 p-6">
+      <div className="absolute right-6 top-6">
+        <ThemeToggle />
+      </div>
       <div className="text-center">
         <h1 className="text-2xl font-semibold">Set up your school on Homeroom</h1>
         <p className="text-sm text-muted-foreground">

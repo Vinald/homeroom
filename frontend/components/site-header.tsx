@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ThemeToggle } from "@/components/theme-toggle";
 import type { Page, PublicSite } from "@/lib/api/website";
 
 export function SiteHeader({
@@ -42,6 +43,7 @@ export function SiteHeader({
             Contact
           </Link>
         </nav>
+        <ThemeToggle />
       </div>
     </header>
   );
