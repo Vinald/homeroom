@@ -206,20 +206,6 @@ class Command(BaseCommand):
         self._log(created, "platform admin", platform_admin.email)
 
         self._seed_school(
-            name="Greenwood High School",
-            subdomain="greenwood",
-            teacher_count=2,
-            student_count=3,
-            plan_slug="growth",
-        )
-        self._seed_school(
-            name="Riverside Academy",
-            subdomain="riverside",
-            teacher_count=1,
-            student_count=2,
-            plan_slug="starter",
-        )
-        self._seed_school(
             name="Aquila International School",
             subdomain="aquila",
             teacher_count=2,
@@ -237,6 +223,20 @@ class Command(BaseCommand):
             hero_slides=AQUILA_HERO_SLIDES,
             staff=AQUILA_STAFF,
             gallery=AQUILA_GALLERY,
+        )
+        self._seed_school(
+            name="Greenwood High School",
+            subdomain="greenwood",
+            teacher_count=2,
+            student_count=3,
+            plan_slug="growth",
+        )
+        self._seed_school(
+            name="Riverside Academy",
+            subdomain="riverside",
+            teacher_count=1,
+            student_count=2,
+            plan_slug="starter",
         )
 
         self.stdout.write(self.style.SUCCESS(f"\nDone. Demo password for every seeded account: {DEMO_PASSWORD}"))
