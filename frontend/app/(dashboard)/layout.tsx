@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { logout } from "@/lib/auth";
 import { useCurrentUser } from "@/lib/hooks";
 import { getAccessToken } from "@/lib/api-client";
@@ -70,9 +71,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             {user.school_name ? ` · ${user.school_name}` : ""}
           </p>
         </div>
-        <Button variant="outline" onClick={handleLogout}>
-          Log out
-        </Button>
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
+          <Button variant="outline" onClick={handleLogout}>
+            Log out
+          </Button>
+        </div>
       </header>
       {NAV_LINKS[user.role] && (
         <nav className="flex gap-4 border-b px-6 py-2 text-sm">
