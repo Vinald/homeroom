@@ -5,15 +5,10 @@ import type { PublicSite } from "@/lib/api/website";
 export function SiteTopBar({ slug, site }: { slug: string; site: PublicSite | undefined }) {
   if (!site || (!site.contact_phone && !site.contact_email)) return null;
 
-  const style = site.theme_primary_color
-    ? { backgroundColor: site.theme_primary_color }
-    : undefined;
+  const accent = site.theme_primary_color || "var(--primary)";
 
   return (
-    <div
-      className={`py-1.5 text-xs text-white ${site.theme_primary_color ? "" : "bg-foreground"}`}
-      style={style}
-    >
+    <div className="py-1.5 text-xs text-white" style={{ backgroundColor: accent }}>
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-6">
         <div className="flex flex-wrap items-center gap-4">
           {site.contact_phone && (
