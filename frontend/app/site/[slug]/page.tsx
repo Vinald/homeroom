@@ -3,6 +3,7 @@
 import { use } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { HeroSlider } from "@/components/hero-slider";
+import { SiteTopBar } from "@/components/site-topbar";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import {
@@ -49,6 +50,7 @@ export default function SchoolSiteHomePage({ params }: { params: Promise<{ slug:
 
   return (
     <div className="min-h-screen bg-background">
+      <SiteTopBar slug={slug} site={site} />
       <SiteHeader slug={slug} site={site} pages={pages} />
 
       {heroSlides && heroSlides.length > 0 ? (
@@ -66,7 +68,7 @@ export default function SchoolSiteHomePage({ params }: { params: Promise<{ slug:
         >
           <div className="mx-auto max-w-5xl px-6 py-24 text-center">
             <h1
-              className={`text-4xl font-bold tracking-tight ${site.banner_image ? "text-white" : ""}`}
+              className={`font-serif text-4xl font-bold tracking-tight ${site.banner_image ? "text-white" : ""}`}
             >
               {site.name}
             </h1>
@@ -83,7 +85,7 @@ export default function SchoolSiteHomePage({ params }: { params: Promise<{ slug:
 
       {announcements && announcements.length > 0 && (
         <section className="mx-auto max-w-5xl px-6 py-16">
-          <h2 className="text-2xl font-semibold">Announcements</h2>
+          <h2 className="font-serif text-2xl font-semibold">Announcements</h2>
           <div className="mt-6 flex flex-col gap-6">
             {announcements.slice(0, 5).map((a) => (
               <div key={a.id} className="border-b pb-6 last:border-none">
@@ -102,10 +104,13 @@ export default function SchoolSiteHomePage({ params }: { params: Promise<{ slug:
 
       {staff && staff.length > 0 && (
         <section className="mx-auto max-w-5xl px-6 py-16">
-          <h2 className="text-2xl font-semibold">Our staff</h2>
+          <h2 className="font-serif text-2xl font-semibold">Our staff</h2>
           <div className="mt-6 grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
             {staff.map((member) => (
-              <div key={member.id} className="flex flex-col items-center text-center">
+              <div
+                key={member.id}
+                className="flex flex-col items-center rounded-md border p-4 text-center transition-all hover:-translate-y-1 hover:shadow-lg"
+              >
                 {member.photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img

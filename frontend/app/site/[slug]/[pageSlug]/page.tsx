@@ -2,8 +2,10 @@
 
 import { use } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { SiteTopBar } from "@/components/site-topbar";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { PageBanner } from "@/components/page-banner";
 import { getPublicPage, getPublicPages, getPublicSite } from "@/lib/api/website";
 
 export default function SchoolSiteSubPage({
@@ -31,10 +33,11 @@ export default function SchoolSiteSubPage({
 
   return (
     <div className="min-h-screen bg-background">
+      <SiteTopBar slug={slug} site={site} />
       <SiteHeader slug={slug} site={site} pages={pages} />
+      <PageBanner slug={slug} site={site} title={page.title} />
       <main className="mx-auto max-w-3xl px-6 py-16">
-        <h1 className="text-3xl font-bold">{page.title}</h1>
-        <p className="mt-6 whitespace-pre-wrap text-muted-foreground">{page.content}</p>
+        <p className="whitespace-pre-wrap text-muted-foreground">{page.content}</p>
       </main>
       <SiteFooter slug={slug} site={site} pages={pages} />
     </div>
