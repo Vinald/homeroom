@@ -1,6 +1,34 @@
+from django.db import transaction
+
 from rest_framework.exceptions import ValidationError
 
 from .models import Subscription
+
+
+def provision_school(*, school_name, subdomain, admin_first_name, admin_email, admin_password, plan, admin_last_name=""):
+    """
+    Creates a School together with its first school_admin user and an active
+    Subscription, in one transaction. Shared by the public signup flow
+    (apps.billing.views.SignupView) and the assistant's create-school action
+    so the two can't drift apart and leave a school with no admin.
+    """
+    from apps.accounts.models import User
+    from apps.tenants.models import School
+
+    with transaction.atomic():
+        school = School.objects.create(name=school_name, subdomain=subdomain)
+        admin_user = User.objects.create(
+            email=admin_email,
+            first_name=admin_first_name,
+            last_name=admin_last_name,
+            role=User.Role.SCHOOL_ADMIN,
+            school=school,
+        )
+        admin_user.set_password(admin_password)
+        admin_user.save()
+        subscription = Subscription.objects.create(school=school, plan=plan)
+
+    return school, admin_user, subscription
 
 
 def enforce_student_limit(school, *, additional: int = 1) -> None:

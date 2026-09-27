@@ -1,7 +1,6 @@
 from datetime import datetime, timezone as dt_timezone
 
 from django.conf import settings
-from django.db import transaction
 from django.shortcuts import get_object_or_404
 from rest_framework import permissions, status
 from rest_framework.exceptions import ValidationError
@@ -14,6 +13,7 @@ from apps.tenants.models import School
 from . import stripe_client
 from .models import PlatformInvoice, Plan, Subscription
 from .serializers import PlanSerializer, SignupSerializer, SubscriptionSerializer, SubscriptionUpdateSerializer
+from .services import provision_school
 
 STRIPE_STATUS_MAP = {
     "trialing": Subscription.Status.TRIALING,
@@ -56,39 +56,34 @@ class SignupView(APIView):
         data = serializer.validated_data
         plan: Plan = data["plan"]
 
-        from apps.accounts.models import User
+        school, admin_user, subscription = provision_school(
+            school_name=data["school_name"],
+            subdomain=data["subdomain"],
+            admin_first_name=data["admin_first_name"],
+            admin_last_name=data.get("admin_last_name", ""),
+            admin_email=data["admin_email"],
+            admin_password=data["admin_password"],
+            plan=plan,
+        )
 
-        with transaction.atomic():
-            school = School.objects.create(name=data["school_name"], subdomain=data["subdomain"])
-            admin_user = User.objects.create(
-                email=data["admin_email"],
-                first_name=data["admin_first_name"],
-                last_name=data.get("admin_last_name", ""),
-                role=User.Role.SCHOOL_ADMIN,
-                school=school,
+        checkout_url = None
+        if stripe_client.is_configured() and plan.stripe_price_id:
+            customer = stripe_client.create_customer(email=admin_user.email, name=school.name)
+            subscription.stripe_customer_id = customer.id
+            subscription.save(update_fields=["stripe_customer_id"])
+
+            session = stripe_client.create_checkout_session(
+                customer_id=customer.id,
+                price_id=plan.stripe_price_id,
+                success_url=f"{settings.FRONTEND_URL}/signup/success?session_id={{CHECKOUT_SESSION_ID}}",
+                cancel_url=f"{settings.FRONTEND_URL}/signup?cancelled=1",
+                metadata={"subscription_id": str(subscription.id)},
             )
-            admin_user.set_password(data["admin_password"])
-            admin_user.save()
-            subscription = Subscription.objects.create(school=school, plan=plan)
-
-            checkout_url = None
-            if stripe_client.is_configured() and plan.stripe_price_id:
-                customer = stripe_client.create_customer(email=admin_user.email, name=school.name)
-                subscription.stripe_customer_id = customer.id
-                subscription.save(update_fields=["stripe_customer_id"])
-
-                session = stripe_client.create_checkout_session(
-                    customer_id=customer.id,
-                    price_id=plan.stripe_price_id,
-                    success_url=f"{settings.FRONTEND_URL}/signup/success?session_id={{CHECKOUT_SESSION_ID}}",
-                    cancel_url=f"{settings.FRONTEND_URL}/signup?cancelled=1",
-                    metadata={"subscription_id": str(subscription.id)},
-                )
-                checkout_url = session.url
-            else:
-                # No Stripe configured for this plan yet — don't block local dev/demo signups on it.
-                subscription.status = Subscription.Status.ACTIVE
-                subscription.save(update_fields=["status"])
+            checkout_url = session.url
+        else:
+            # No Stripe configured for this plan yet — don't block local dev/demo signups on it.
+            subscription.status = Subscription.Status.ACTIVE
+            subscription.save(update_fields=["status"])
 
         return Response(
             {
