@@ -55,7 +55,7 @@
      backgrounds independently — this is what causes invisible or
      wrong-contrast text regardless of which theme is active. */
   color-scheme: light;
-  --background: oklch(1 0 0);
+  --background: oklch(0.98 0.01 250);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -79,7 +79,7 @@
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   --radius: 0.625rem;
-  --sidebar: oklch(1 0 0);
+  --sidebar: oklch(0.98 0.01 250);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: #8b1a1a;
   --sidebar-primary-foreground: oklch(0.985 0 0);
@@ -133,5 +133,8 @@
   }
   html {
     @apply font-sans;
+    /* 18px base instead of the browser default 16px — scales every rem-based
+       Tailwind text size across the app proportionally. */
+    font-size: 112.5%;
   }
 }
