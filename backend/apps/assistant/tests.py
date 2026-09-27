@@ -5,6 +5,7 @@ from rest_framework.test import APIClient, APITestCase
 from apps.academics.models import AcademicYear, Enrollment, SchoolClass, Section
 from apps.accounts.models import StudentProfile, User
 from apps.attendance.models import AttendanceRecord
+from apps.billing.models import Plan
 from apps.finance.models import FeeStructure, Invoice
 from apps.tenants.models import School
 
@@ -135,12 +136,33 @@ class AssistantQATests(APITestCase):
         self.assertIn("Only platform admins", response.data["answer"])
         self.assertFalse(School.objects.filter(name="Sneaky School").exists())
 
+    def test_word_that_contains_a_keyword_is_not_misrouted(self):
+        """"However" contains "owe" (a fee keyword) as a substring — it must not
+        be treated as a fee question, and should fall through to the generic help text."""
+        from apps.assistant.service import HELP_TEXT
+
+        response = self._ask("However, how many students do we have?")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["answer"], HELP_TEXT)
+
+    def test_create_school_trigger_substring_does_not_hijack_a_real_question(self):
+        """"add school fees" contains the create-school trigger "add school" as a
+        substring — a real fee question must still be answered as one."""
+        response = self._ask("How do I add school fees for this term?")
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("Only platform admins", response.data["answer"])
+        self.assertIsNone(response.data["pending_action"])
+        self.assertIn("outstanding fees", response.data["answer"].lower())
+
 
 class AssistantCreateSchoolTests(APITestCase):
     def setUp(self):
         self.admin = User.objects.create_user(
             email="platform@homeroom.test", password="pass1234", role=User.Role.PLATFORM_ADMIN
         )
+        # Plans are seeded by a data migration (apps/billing/migrations/0002_seed_plans.py) —
+        # reuse whichever one the assistant would actually pick, rather than creating a duplicate.
+        self.plan = Plan.objects.filter(is_active=True).order_by("order", "price").first()
         self.client = APIClient()
         self.client.force_authenticate(user=self.admin)
 
@@ -149,6 +171,14 @@ class AssistantCreateSchoolTests(APITestCase):
         if pending_action is not None:
             payload["pending_action"] = pending_action
         return self.client.post("/api/v1/assistant/ask/", payload, format="json")
+
+    def _run_full_flow(self, name="Nova Academy", subdomain_answer="Nova Academy", email="admin@nova.test"):
+        start = self._ask("create a school")
+        step2 = self._ask(name, pending_action=start.data["pending_action"])
+        step3 = self._ask(subdomain_answer, pending_action=step2.data["pending_action"])
+        step4 = self._ask("Priya", pending_action=step3.data["pending_action"])
+        step5 = self._ask(email, pending_action=step4.data["pending_action"])
+        return start, step2, step3, step4, step5
 
     def test_full_create_school_flow(self):
         start = self._ask("create a school")
@@ -163,11 +193,32 @@ class AssistantCreateSchoolTests(APITestCase):
 
         step3 = self._ask("Nova Academy", pending_action=step2.data["pending_action"])
         self.assertEqual(step3.status_code, 200)
-        self.assertIn("Created school", step3.data["answer"])
-        self.assertIsNone(step3.data["pending_action"])
+        self.assertIn("admin", step3.data["answer"].lower())
+        self.assertEqual(step3.data["pending_action"]["fields"]["subdomain"], "nova-academy")
+
+        step4 = self._ask("Priya", pending_action=step3.data["pending_action"])
+        self.assertEqual(step4.status_code, 200)
+        self.assertIn("email", step4.data["answer"].lower())
+
+        step5 = self._ask("admin@nova.test", pending_action=step4.data["pending_action"])
+        self.assertEqual(step5.status_code, 200)
+        self.assertIn("Created school", step5.data["answer"])
+        self.assertIn("admin@nova.test", step5.data["answer"])
+        self.assertIsNone(step5.data["pending_action"])
 
         school = School.objects.get(name="Nova Academy")
         self.assertEqual(school.subdomain, "nova-academy")
+
+    def test_create_school_also_creates_admin_user_and_subscription(self):
+        *_, step5 = self._run_full_flow()
+        self.assertIsNone(step5.data["pending_action"])
+
+        school = School.objects.get(name="Nova Academy")
+        admin_user = User.objects.get(email="admin@nova.test")
+        self.assertEqual(admin_user.role, User.Role.SCHOOL_ADMIN)
+        self.assertEqual(admin_user.school_id, school.id)
+        self.assertTrue(admin_user.has_usable_password())
+        self.assertEqual(school.subscription.plan_id, self.plan.id)
 
     def test_cancel_mid_flow(self):
         start = self._ask("create a school")
@@ -186,3 +237,19 @@ class AssistantCreateSchoolTests(APITestCase):
         self.assertEqual(response.data["pending_action"]["type"], "create_school")
         self.assertEqual(response.data["pending_action"]["fields"], {"name": "New School"})
         self.assertNotIn("subdomain", response.data["pending_action"]["fields"])
+
+    def test_duplicate_admin_email_reprompts_for_email(self):
+        User.objects.create_user(email="taken@nova.test", password="pass1234", role=User.Role.SCHOOL_ADMIN)
+
+        pending = {
+            "type": "create_school",
+            "fields": {"name": "New School", "subdomain": "new-school", "admin_first_name": "Priya"},
+        }
+        response = self._ask("taken@nova.test", pending_action=pending)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.data["pending_action"]["fields"],
+            {"name": "New School", "subdomain": "new-school", "admin_first_name": "Priya"},
+        )
+        self.assertNotIn("admin_email", response.data["pending_action"]["fields"])

@@ -11,11 +11,26 @@ from . import actions, tools as t
 
 PERCENT_RE = re.compile(r"(?:below|under|less than|<)\s*(\d{1,3}(?:\.\d+)?)\s*%?")
 AMOUNT_RE = re.compile(r"(?:at least|over|more than|above|>=?|greater than)\s*\$?(\d+(?:\.\d+)?)")
-TOP_N_RE = re.compile(r"top\s+(\d+)")
+TOP_N_RE = re.compile(r"\btop\s+(\d+)")
 
 ATTENDANCE_WORDS = ("attendance", "absent", "absence", "present", "presence")
 FEE_WORDS = ("fee", "fees", "arrears", "outstanding", "unpaid", "owe", "owing", "invoice", "invoices")
 SECTION_WORDS = ("section", "sections", "class", "classes")
+
+
+def _word_list_matcher(words):
+    """
+    Compile a regex that matches any of `words` as a whole word, so a keyword
+    like "owe" or "fee" doesn't fire on substrings inside unrelated words
+    ("however", "coffee").
+    """
+    pattern = re.compile(r"\b(?:" + "|".join(re.escape(w) for w in words) + r")\b")
+    return lambda text: pattern.search(text) is not None
+
+
+_matches_attendance_words = _word_list_matcher(ATTENDANCE_WORDS)
+_matches_fee_words = _word_list_matcher(FEE_WORDS)
+_matches_section_words = _word_list_matcher(SECTION_WORDS)
 
 DEFAULT_ARREARS_LIMIT = 10
 CANCEL_WORDS = ("cancel", "stop", "nevermind", "never mind")
@@ -32,7 +47,12 @@ HELP_TEXT = (
 
 
 def _find_section(question_lower, school_id):
-    for section in t.list_sections(school_id):
+    # Longest name first, so e.g. "Grade 9-A" wins over a shorter section
+    # ("Grade 9") that also happens to be a substring of the question — and
+    # sections of equal length are still compared in a stable, deterministic
+    # order rather than whatever order the DB happens to return them in.
+    sections = sorted(t.list_sections(school_id), key=lambda s: (-len(s["name"]), s["name"]))
+    for section in sections:
         if section["name"].lower() in question_lower:
             return section
     return None
@@ -87,12 +107,17 @@ def _format_sections(rows):
     return "\n".join(f"- {row['name']}" for row in rows)
 
 
+def _classify_intent(q_lower: str) -> tuple[bool, bool, bool]:
+    """Returns (is_attendance, is_fee, is_sections) for a lowercased question."""
+    is_attendance = _matches_attendance_words(q_lower)
+    is_fee = _matches_fee_words(q_lower)
+    is_sections = not is_attendance and not is_fee and _matches_section_words(q_lower)
+    return is_attendance, is_fee, is_sections
+
+
 def answer_question(question: str, school_id: int) -> str:
     q = question.lower()
-
-    is_attendance = any(word in q for word in ATTENDANCE_WORDS)
-    is_fee = any(word in q for word in FEE_WORDS)
-    is_sections = not is_attendance and not is_fee and any(word in q for word in SECTION_WORDS)
+    is_attendance, is_fee, is_sections = _classify_intent(q)
 
     if is_attendance:
         section = _find_section(q, school_id)
@@ -132,7 +157,14 @@ def handle_message(question: str, school_id, user, pending_action=None):
             return actions.continue_create_school(q, pending_action.get("fields", {}))
         return "Something went wrong with that in-progress action — let's start over.\n\n" + HELP_TEXT, None
 
-    if any(trigger in q_lower for trigger in actions.CREATE_SCHOOL_TRIGGERS):
+    # A create-school trigger phrase (e.g. "add school") can appear inside an
+    # otherwise ordinary Q&A question ("how do I add school fees?") — only
+    # treat it as the create-school command when the message doesn't already
+    # look like an attendance/fee/section question.
+    is_attendance, is_fee, is_sections = _classify_intent(q_lower)
+    looks_like_qa = is_attendance or is_fee or is_sections
+
+    if not looks_like_qa and any(trigger in q_lower for trigger in actions.CREATE_SCHOOL_TRIGGERS):
         if user.role != user.Role.PLATFORM_ADMIN:
             return "Only platform admins can create new schools.", None
         return actions.start_create_school()

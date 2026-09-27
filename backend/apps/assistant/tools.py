@@ -9,6 +9,8 @@ tenant boundary. See apps/assistant/service.py for how these are bound.
 
 from decimal import Decimal
 
+from django.db.models import Count, Exists, OuterRef, Q
+
 from apps.academics.models import Enrollment, Section
 from apps.attendance.models import AttendanceRecord
 from apps.finance.models import Invoice
@@ -24,14 +26,30 @@ def attendance_summary(school_id, section_id=None, below_percent=None):
     if section_id is not None:
         sections = sections.filter(id=section_id)
 
+    # A record only counts if the student was actively enrolled in that same
+    # section — checked with a correlated Exists rather than a `student_id__in`
+    # join, so a student with more than one active enrollment row can't cause
+    # a record to be double-counted.
+    active_enrollment = Enrollment.objects.filter(
+        student_id=OuterRef("student_id"), section_id=OuterRef("section_id"), status=Enrollment.Status.ACTIVE
+    )
+    counted_records = AttendanceRecord.objects.filter(section__school_id=school_id).filter(
+        Exists(active_enrollment)
+    )
+    if section_id is not None:
+        counted_records = counted_records.filter(section_id=section_id)
+
+    counts_by_section = {
+        row["section_id"]: row
+        for row in counted_records.values("section_id").annotate(
+            total=Count("id"), present=Count("id", filter=Q(status=AttendanceRecord.Status.PRESENT))
+        )
+    }
+
     rows = []
     for section in sections:
-        enrolled_ids = Enrollment.objects.filter(
-            section=section, status=Enrollment.Status.ACTIVE
-        ).values_list("student_id", flat=True)
-        records = AttendanceRecord.objects.filter(section=section, student_id__in=enrolled_ids)
-        total = records.count()
-        present = records.filter(status=AttendanceRecord.Status.PRESENT).count()
+        counts = counts_by_section.get(section.id, {"total": 0, "present": 0})
+        total, present = counts["total"], counts["present"]
         percent = round(present / total * 100, 1) if total else None
 
         if below_percent is not None and (percent is None or percent >= below_percent):
