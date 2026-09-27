@@ -3,8 +3,10 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { HelpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { useProductTour } from "@/components/product-tour";
 import { logout } from "@/lib/auth";
 import { useCurrentUser } from "@/lib/hooks";
 import { getAccessToken } from "@/lib/api-client";
@@ -49,6 +51,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const router = useRouter();
   const pathname = usePathname();
   const { data: user, isLoading, isError } = useCurrentUser();
+  const { element: tour, start: startTour } = useProductTour(user?.role);
 
   useEffect(() => {
     if (!getAccessToken() || isError) {
@@ -67,8 +70,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="flex flex-1 flex-col">
+      {tour}
       <header className="flex items-center justify-between border-b px-6 py-4">
-        <div>
+        <div data-tour="user-info">
           <p className="font-medium">{user.email}</p>
           <p className="text-sm text-muted-foreground">
             {user.role.replace("_", " ")}
@@ -76,7 +80,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <ThemeToggle />
+          <Button variant="outline" size="icon" aria-label="Replay tour" onClick={startTour}>
+            <HelpCircle className="h-4 w-4" />
+          </Button>
+          <div data-tour="theme-toggle">
+            <ThemeToggle />
+          </div>
           <Button variant="outline" onClick={handleLogout}>
             Log out
           </Button>
