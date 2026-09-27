@@ -1,4 +1,4 @@
-name: Tests
+name: CI
 
 on:
   pull_request:
@@ -90,3 +90,82 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+  publish-backend-image:
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read image version
+        id: version
+        working-directory: backend
+        run: echo "value=$(grep -m1 '^version' pyproject.toml | sed -E 's/version = "(.+)"/\1/')" >> "$GITHUB_OUTPUT"
+
+      - name: Set lowercase image owner
+        id: owner
+        run: echo "value=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          push: true
+          tags: |
+            ghcr.io/${{ steps.owner.outputs.value }}/homeroom-backend:${{ steps.version.outputs.value }}
+            ghcr.io/${{ steps.owner.outputs.value }}/homeroom-backend:latest
+
+  publish-frontend-image:
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read image version
+        id: version
+        working-directory: frontend
+        run: |
+          echo "value=$(grep -m1 '"version"' package.json | sed -E 's/.*"version": *"([^"]+)".*/\1/')" >> "$GITHUB_OUTPUT"
+
+      - name: Set lowercase image owner
+        id: owner
+        run: echo "value=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: frontend
+          push: true
+          tags: |
+            ghcr.io/${{ steps.owner.outputs.value }}/homeroom-frontend:${{ steps.version.outputs.value }}
+            ghcr.io/${{ steps.owner.outputs.value }}/homeroom-frontend:latest
