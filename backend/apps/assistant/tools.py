@@ -1,10 +1,6 @@
 """
-Read-only, tenant-scoped data lookups exposed to the AI assistant as tools.
-
-Every function takes `school_id` as its first argument and every queryset
-below is filtered by it — the assistant (and the model) never supplies the
-school itself, so a compromised or hallucinated tool call can't cross a
-tenant boundary. See apps/assistant/service.py for how these are bound.
+Read-only data lookups exposed to the AI assistant as tools. See
+apps/assistant/service.py for how these are bound.
 """
 
 from decimal import Decimal
@@ -16,13 +12,13 @@ from apps.attendance.models import AttendanceRecord
 from apps.finance.models import Invoice
 
 
-def list_sections(school_id):
-    sections = Section.objects.filter(school_id=school_id).select_related("school_class")
+def list_sections():
+    sections = Section.objects.select_related("school_class")
     return [{"id": s.id, "name": f"{s.school_class.name}-{s.name}"} for s in sections]
 
 
-def attendance_summary(school_id, section_id=None, below_percent=None):
-    sections = Section.objects.filter(school_id=school_id).select_related("school_class")
+def attendance_summary(section_id=None, below_percent=None):
+    sections = Section.objects.select_related("school_class")
     if section_id is not None:
         sections = sections.filter(id=section_id)
 
@@ -33,9 +29,7 @@ def attendance_summary(school_id, section_id=None, below_percent=None):
     active_enrollment = Enrollment.objects.filter(
         student_id=OuterRef("student_id"), section_id=OuterRef("section_id"), status=Enrollment.Status.ACTIVE
     )
-    counted_records = AttendanceRecord.objects.filter(section__school_id=school_id).filter(
-        Exists(active_enrollment)
-    )
+    counted_records = AttendanceRecord.objects.filter(Exists(active_enrollment))
     if section_id is not None:
         counted_records = counted_records.filter(section_id=section_id)
 
@@ -66,10 +60,9 @@ def attendance_summary(school_id, section_id=None, below_percent=None):
     return rows
 
 
-def fee_arrears(school_id, min_outstanding=None):
+def fee_arrears(min_outstanding=None):
     invoices = (
-        Invoice.objects.filter(school_id=school_id)
-        .exclude(status=Invoice.Status.PAID)
+        Invoice.objects.exclude(status=Invoice.Status.PAID)
         .select_related("student__user", "fee_structure")
     )
 

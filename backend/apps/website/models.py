@@ -1,11 +1,18 @@
 from django.db import models
 
-from apps.core.models import TenantScopedModel
+from apps.core.models import AuditModel
 
 
-class SiteSettings(TenantScopedModel):
-    """One per school — created on first access if it doesn't exist yet."""
+class SiteSettings(AuditModel):
+    """
+    Singleton — there is exactly one school, so exactly one row. Use
+    `SiteSettings.get_solo()` rather than querying directly.
+    """
 
+    name = models.CharField(max_length=255, blank=True)
+    logo = models.ImageField(upload_to="school_logos/", blank=True, null=True)
+    theme_primary_color = models.CharField(max_length=7, blank=True, default="")
+    theme_secondary_color = models.CharField(max_length=7, blank=True, default="")
     tagline = models.CharField(max_length=255, blank=True)
     banner_image = models.ImageField(upload_to="website_banners/", blank=True, null=True)
     contact_email = models.EmailField(blank=True)
@@ -14,33 +21,32 @@ class SiteSettings(TenantScopedModel):
     social_links = models.JSONField(default=dict, blank=True)
 
     class Meta:
-        constraints = [
-            models.UniqueConstraint(fields=["school"], name="unique_site_settings_per_school")
-        ]
         verbose_name_plural = "site settings"
 
     def __str__(self):
-        return f"Site settings for {self.school.name}"
+        return f"Site settings for {self.name or 'the school'}"
+
+    @classmethod
+    def get_solo(cls):
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
 
 
-class Page(TenantScopedModel):
-    slug = models.SlugField(max_length=64)
+class Page(AuditModel):
+    slug = models.SlugField(max_length=64, unique=True)
     title = models.CharField(max_length=128)
     content = models.TextField(blank=True)
     is_published = models.BooleanField(default=False)
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
-        constraints = [
-            models.UniqueConstraint(fields=["school", "slug"], name="unique_page_slug_per_school")
-        ]
         ordering = ["order", "id"]
 
     def __str__(self):
-        return f"{self.title} ({self.school.name})"
+        return self.title
 
 
-class Announcement(TenantScopedModel):
+class Announcement(AuditModel):
     title = models.CharField(max_length=200)
     body = models.TextField(blank=True)
     published_at = models.DateTimeField(null=True, blank=True)
@@ -53,7 +59,7 @@ class Announcement(TenantScopedModel):
         return self.title
 
 
-class MediaItem(TenantScopedModel):
+class MediaItem(AuditModel):
     image = models.ImageField(upload_to="website_media/")
     caption = models.CharField(max_length=255, blank=True)
     gallery_category = models.CharField(max_length=64, blank=True)
@@ -63,7 +69,7 @@ class MediaItem(TenantScopedModel):
         return self.caption or f"Media #{self.pk}"
 
 
-class HeroSlide(TenantScopedModel):
+class HeroSlide(AuditModel):
     image = models.ImageField(upload_to="website_hero/")
     title = models.CharField(max_length=200, blank=True)
     description = models.CharField(max_length=500, blank=True)
@@ -77,7 +83,7 @@ class HeroSlide(TenantScopedModel):
         return self.title or f"Hero slide #{self.pk}"
 
 
-class StaffMember(TenantScopedModel):
+class StaffMember(AuditModel):
     name = models.CharField(max_length=150)
     title = models.CharField(max_length=150, blank=True)
     photo = models.ImageField(upload_to="website_staff/", blank=True, null=True)
@@ -91,7 +97,7 @@ class StaffMember(TenantScopedModel):
         return self.name
 
 
-class ContactMessage(TenantScopedModel):
+class ContactMessage(AuditModel):
     name = models.CharField(max_length=150)
     email = models.EmailField()
     subject = models.CharField(max_length=200, blank=True)

@@ -28,14 +28,12 @@ INSTALLED_APPS = [
     "rest_framework_simplejwt.token_blacklist",
     "corsheaders",
     "apps.core",
-    "apps.tenants",
     "apps.accounts",
     "apps.academics",
     "apps.attendance",
     "apps.assessments",
     "apps.finance",
     "apps.website",
-    "apps.billing",
     "apps.assistant",
 ]
 
@@ -115,9 +113,9 @@ CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=["http://localho
 
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:3000")
 
-STRIPE_SECRET_KEY = env("STRIPE_SECRET_KEY", default="")
-STRIPE_PUBLISHABLE_KEY = env("STRIPE_PUBLISHABLE_KEY", default="")
-STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET", default="")
+# There's one school per deployment now; used wherever a per-school domain
+# was previously derived from School.subdomain (e.g. pseudo-email generation).
+SCHOOL_DOMAIN = env("SCHOOL_DOMAIN", default="homeroom.local")
 
 # Notifications (absence/fee-due emails, apps.core.notifications). Same
 # "inert until configured" pattern as Stripe above: with no EMAIL_HOST set,

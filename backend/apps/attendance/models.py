@@ -1,9 +1,9 @@
 from django.db import models
 
-from apps.core.models import TenantScopedModel
+from apps.core.models import AuditModel
 
 
-class AttendanceRecord(TenantScopedModel):
+class AttendanceRecord(AuditModel):
     class Status(models.TextChoices):
         PRESENT = "present", "Present"
         ABSENT = "absent", "Absent"

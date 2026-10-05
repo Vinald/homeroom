@@ -6,8 +6,7 @@ from .models import FeeStructure, Invoice, Payment
 class FeeStructureSerializer(serializers.ModelSerializer):
     class Meta:
         model = FeeStructure
-        fields = ["id", "school", "academic_year", "school_class", "name", "amount", "due_date", "term"]
-        read_only_fields = ["school"]
+        fields = ["id", "academic_year", "school_class", "name", "amount", "due_date", "term"]
 
 
 class InvoiceSerializer(serializers.ModelSerializer):
@@ -18,7 +17,6 @@ class InvoiceSerializer(serializers.ModelSerializer):
         model = Invoice
         fields = [
             "id",
-            "school",
             "student",
             "fee_structure",
             "amount_due",
@@ -26,7 +24,7 @@ class InvoiceSerializer(serializers.ModelSerializer):
             "status",
             "due_date",
         ]
-        read_only_fields = ["school", "amount_paid", "status"]
+        read_only_fields = ["amount_paid", "status"]
 
     def create(self, validated_data):
         fee_structure = validated_data["fee_structure"]
@@ -38,8 +36,8 @@ class InvoiceSerializer(serializers.ModelSerializer):
 class PaymentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Payment
-        fields = ["id", "school", "invoice", "amount", "paid_on", "method", "reference_no", "recorded_by"]
-        read_only_fields = ["school", "recorded_by"]
+        fields = ["id", "invoice", "amount", "paid_on", "method", "reference_no", "recorded_by"]
+        read_only_fields = ["recorded_by"]
 
     def validate(self, attrs):
         invoice = attrs.get("invoice") or getattr(self.instance, "invoice", None)

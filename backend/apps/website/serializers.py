@@ -16,7 +16,10 @@ class SiteSettingsSerializer(serializers.ModelSerializer):
         model = SiteSettings
         fields = [
             "id",
-            "school",
+            "name",
+            "logo",
+            "theme_primary_color",
+            "theme_secondary_color",
             "tagline",
             "banner_image",
             "contact_email",
@@ -24,48 +27,42 @@ class SiteSettingsSerializer(serializers.ModelSerializer):
             "address",
             "social_links",
         ]
-        read_only_fields = ["school"]
 
 
 class PageSerializer(serializers.ModelSerializer):
     class Meta:
         model = Page
-        fields = ["id", "school", "slug", "title", "content", "is_published", "order"]
-        read_only_fields = ["school"]
+        fields = ["id", "slug", "title", "content", "is_published", "order"]
 
 
 class AnnouncementSerializer(serializers.ModelSerializer):
     class Meta:
         model = Announcement
-        fields = ["id", "school", "title", "body", "published_at", "is_published"]
-        read_only_fields = ["school"]
+        fields = ["id", "title", "body", "published_at", "is_published"]
 
 
 class MediaItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = MediaItem
-        fields = ["id", "school", "image", "caption", "gallery_category", "is_published"]
-        read_only_fields = ["school"]
+        fields = ["id", "image", "caption", "gallery_category", "is_published"]
 
 
 class HeroSlideSerializer(serializers.ModelSerializer):
     class Meta:
         model = HeroSlide
-        fields = ["id", "school", "image", "title", "description", "order", "is_published"]
-        read_only_fields = ["school"]
+        fields = ["id", "image", "title", "description", "order", "is_published"]
 
 
 class StaffMemberSerializer(serializers.ModelSerializer):
     class Meta:
         model = StaffMember
-        fields = ["id", "school", "name", "title", "photo", "order", "is_published"]
-        read_only_fields = ["school"]
+        fields = ["id", "name", "title", "photo", "order", "is_published"]
 
 
 class ContactMessageSerializer(serializers.ModelSerializer):
     class Meta:
         model = ContactMessage
-        fields = ["id", "school", "name", "email", "subject", "message", "submitted_at"]
+        fields = ["id", "name", "email", "subject", "message", "submitted_at"]
         read_only_fields = fields
 
 

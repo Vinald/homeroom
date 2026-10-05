@@ -1,9 +1,9 @@
 from django.db import models
 
-from apps.core.models import TenantScopedModel
+from apps.core.models import AuditModel
 
 
-class AcademicYear(TenantScopedModel):
+class AcademicYear(AuditModel):
     name = models.CharField(max_length=32, help_text='e.g. "2026/2027"')
     start_date = models.DateField()
     end_date = models.DateField()
@@ -11,14 +11,14 @@ class AcademicYear(TenantScopedModel):
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=["school", "name"], name="unique_academic_year_per_school")
+            models.UniqueConstraint(fields=["name"], name="unique_academic_year_name")
         ]
 
     def __str__(self):
-        return f"{self.name} ({self.school.name})"
+        return self.name
 
 
-class SchoolClass(TenantScopedModel):
+class SchoolClass(AuditModel):
     academic_year = models.ForeignKey(AcademicYear, on_delete=models.CASCADE, related_name="classes")
     name = models.CharField(max_length=64, help_text='e.g. "Grade 9"')
 
@@ -34,7 +34,7 @@ class SchoolClass(TenantScopedModel):
         return f"{self.name} — {self.academic_year.name}"
 
 
-class Section(TenantScopedModel):
+class Section(AuditModel):
     school_class = models.ForeignKey(SchoolClass, on_delete=models.CASCADE, related_name="sections")
     name = models.CharField(max_length=32, help_text='e.g. "A"')
     homeroom_teacher = models.ForeignKey(
@@ -54,20 +54,20 @@ class Section(TenantScopedModel):
         return f"{self.school_class.name}-{self.name}"
 
 
-class Subject(TenantScopedModel):
+class Subject(AuditModel):
     name = models.CharField(max_length=128)
     code = models.CharField(max_length=16)
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=["school", "code"], name="unique_subject_code_per_school")
+            models.UniqueConstraint(fields=["code"], name="unique_subject_code")
         ]
 
     def __str__(self):
         return f"{self.code} — {self.name}"
 
 
-class ClassSubjectTeacher(TenantScopedModel):
+class ClassSubjectTeacher(AuditModel):
     section = models.ForeignKey(Section, on_delete=models.CASCADE, related_name="subject_teachers")
     subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name="class_assignments")
     teacher = models.ForeignKey(
@@ -85,7 +85,7 @@ class ClassSubjectTeacher(TenantScopedModel):
         return f"{self.teacher} teaches {self.subject} to {self.section}"
 
 
-class Enrollment(TenantScopedModel):
+class Enrollment(AuditModel):
     class Status(models.TextChoices):
         ACTIVE = "active", "Active"
         TRANSFERRED = "transferred", "Transferred"

@@ -4,7 +4,6 @@ from rest_framework.test import APIClient, APITestCase
 
 from apps.academics.models import AcademicYear, Enrollment, SchoolClass, Section, Subject
 from apps.accounts.models import StudentProfile, User
-from apps.tenants.models import School
 
 from .models import Exam, Grade
 
@@ -13,21 +12,19 @@ class BulkGradeEnrollmentValidationTests(APITestCase):
     """
     /grades/bulk/ must reject the whole batch if any submitted student
     isn't actively enrolled in the target section, instead of silently
-    recording a grade against the wrong (even cross-tenant) student.
+    recording a grade against the wrong student.
     """
 
     def setUp(self):
-        self.school = School.objects.create(name="Aquila School", subdomain="aquila")
         self.academic_year = AcademicYear.objects.create(
-            school=self.school, name="2026", start_date=date(2026, 1, 1), end_date=date(2026, 12, 31)
+            name="2026", start_date=date(2026, 1, 1), end_date=date(2026, 12, 31)
         )
         self.school_class = SchoolClass.objects.create(
-            school=self.school, academic_year=self.academic_year, name="Grade 9"
+            academic_year=self.academic_year, name="Grade 9"
         )
-        self.section = Section.objects.create(school=self.school, school_class=self.school_class, name="A")
-        self.subject = Subject.objects.create(school=self.school, name="Mathematics", code="MATH")
+        self.section = Section.objects.create(school_class=self.school_class, name="A")
+        self.subject = Subject.objects.create(name="Mathematics", code="MATH")
         self.exam = Exam.objects.create(
-            school=self.school,
             academic_year=self.academic_year,
             name="Midterm",
             term="Term 1",
@@ -36,12 +33,11 @@ class BulkGradeEnrollmentValidationTests(APITestCase):
         )
 
         self.admin = User.objects.create_user(
-            email="admin@aquila.test", password="pass1234", role=User.Role.SCHOOL_ADMIN, school=self.school
+            email="admin@aquila.test", password="pass1234", role=User.Role.SCHOOL_ADMIN
         )
 
         self.enrolled_student = self._make_student("enrolled@aquila.test", "S001")
         Enrollment.objects.create(
-            school=self.school,
             student=self.enrolled_student,
             section=self.section,
             academic_year=self.academic_year,
@@ -54,10 +50,8 @@ class BulkGradeEnrollmentValidationTests(APITestCase):
         self.client.force_authenticate(user=self.admin)
 
     def _make_student(self, email, admission_no):
-        user = User.objects.create_user(
-            email=email, password="pass1234", role=User.Role.STUDENT, school=self.school
-        )
-        return StudentProfile.objects.create(school=self.school, user=user, admission_no=admission_no)
+        user = User.objects.create_user(email=email, password="pass1234", role=User.Role.STUDENT)
+        return StudentProfile.objects.create(user=user, admission_no=admission_no)
 
     def _bulk(self, records, max_score=100):
         return self.client.post(
@@ -96,10 +90,9 @@ class BulkGradeEnrollmentValidationTests(APITestCase):
         self.assertEqual(grade.subject_id, self.subject.id)
 
     def test_rejects_student_enrolled_in_a_different_section(self):
-        other_section = Section.objects.create(school=self.school, school_class=self.school_class, name="B")
+        other_section = Section.objects.create(school_class=self.school_class, name="B")
         other_student = self._make_student("other-section@aquila.test", "S003")
         Enrollment.objects.create(
-            school=self.school,
             student=other_student,
             section=other_section,
             academic_year=self.academic_year,

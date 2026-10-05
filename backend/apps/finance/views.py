@@ -14,12 +14,12 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.viewsets import ModelViewSet
 
 from apps.academics.models import Enrollment
 from apps.accounts.models import StudentProfile
 from apps.accounts.utils import is_parent_of
-from apps.core.permissions import IsSchoolAdminOrPlatformAdmin
-from apps.core.viewsets import TenantScopedModelViewSet
+from apps.core.permissions import IsSchoolAdmin
 
 from .models import FeeStructure, Invoice, Payment
 from .permissions import FinancePermission
@@ -47,13 +47,13 @@ def _recompute_invoice(invoice):
     invoice.save(update_fields=["amount_paid", "status"])
 
 
-class FeeStructureViewSet(TenantScopedModelViewSet):
+class FeeStructureViewSet(ModelViewSet):
     queryset = FeeStructure.objects.all()
     serializer_class = FeeStructureSerializer
-    permission_classes = [IsSchoolAdminOrPlatformAdmin]
+    permission_classes = [IsSchoolAdmin]
 
 
-class InvoiceViewSet(TenantScopedModelViewSet):
+class InvoiceViewSet(ModelViewSet):
     queryset = Invoice.objects.select_related("student__user", "fee_structure")
     serializer_class = InvoiceSerializer
     permission_classes = [FinancePermission]
@@ -83,8 +83,6 @@ class InvoiceViewSet(TenantScopedModelViewSet):
             raise PermissionDenied("You can only view your own invoices.")
         if user.role == user.Role.PARENT and not is_parent_of(user, student):
             raise PermissionDenied("You can only view your own child's invoices.")
-        if user.role != user.Role.PLATFORM_ADMIN and student.school_id != user.school_id:
-            raise PermissionDenied("That student is not in your school.")
         invoices = Invoice.objects.filter(student=student)
         return Response(InvoiceSerializer(invoices, many=True).data)
 
@@ -95,10 +93,6 @@ class InvoiceViewSet(TenantScopedModelViewSet):
         serializer.is_valid(raise_exception=True)
         fee_structure = get_object_or_404(FeeStructure, pk=serializer.validated_data["fee_structure"])
 
-        user = request.user
-        if user.role != user.Role.PLATFORM_ADMIN and fee_structure.school_id != user.school_id:
-            raise PermissionDenied("That fee structure is not in your school.")
-
         created = []
         with transaction.atomic():
             for student in _target_students(fee_structure):
@@ -106,7 +100,6 @@ class InvoiceViewSet(TenantScopedModelViewSet):
                     student=student,
                     fee_structure=fee_structure,
                     defaults={
-                        "school_id": fee_structure.school_id,
                         "amount_due": fee_structure.amount,
                         "due_date": fee_structure.due_date,
                     },
@@ -165,7 +158,7 @@ class InvoiceViewSet(TenantScopedModelViewSet):
         return response
 
 
-class PaymentViewSet(TenantScopedModelViewSet):
+class PaymentViewSet(ModelViewSet):
     queryset = Payment.objects.select_related("invoice")
     serializer_class = PaymentSerializer
     permission_classes = [FinancePermission]
@@ -185,9 +178,7 @@ class PaymentViewSet(TenantScopedModelViewSet):
     def perform_create(self, serializer):
         invoice = serializer.validated_data["invoice"]
         user = self.request.user
-        if user.role != user.Role.PLATFORM_ADMIN and invoice.school_id != user.school_id:
-            raise PermissionDenied("That invoice is not in your school.")
-        serializer.save(school_id=invoice.school_id, recorded_by=user)
+        serializer.save(recorded_by=user)
         _recompute_invoice(invoice)
 
     def perform_update(self, serializer):
@@ -206,11 +197,6 @@ def _collection_report_invoices(request):
         raise PermissionDenied("Not available to students or parents.")
 
     invoices = Invoice.objects.select_related("student__user", "fee_structure")
-    if user.role == user.Role.PLATFORM_ADMIN:
-        school_id = request.query_params.get("school")
-        invoices = invoices.filter(school_id=school_id) if school_id else invoices.none()
-    else:
-        invoices = invoices.filter(school_id=user.school_id)
 
     fee_structure_id = request.query_params.get("fee_structure")
     if fee_structure_id:

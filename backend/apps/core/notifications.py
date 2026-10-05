@@ -28,8 +28,8 @@ def notify_contact_message(contact_message) -> bool:
     """Email the school's contact address about a public website contact-form submission."""
     from apps.website.models import SiteSettings
 
-    site_settings = SiteSettings.objects.filter(school=contact_message.school).first()
-    to_email = site_settings.contact_email if site_settings else ""
+    site_settings = SiteSettings.get_solo()
+    to_email = site_settings.contact_email
     if not to_email:
         return False
 

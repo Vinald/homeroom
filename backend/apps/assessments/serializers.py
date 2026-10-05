@@ -6,8 +6,7 @@ from .models import Exam, Grade
 class ExamSerializer(serializers.ModelSerializer):
     class Meta:
         model = Exam
-        fields = ["id", "school", "academic_year", "name", "term", "start_date", "end_date"]
-        read_only_fields = ["school"]
+        fields = ["id", "academic_year", "name", "term", "start_date", "end_date"]
 
 
 class GradeSerializer(serializers.ModelSerializer):
@@ -15,7 +14,6 @@ class GradeSerializer(serializers.ModelSerializer):
         model = Grade
         fields = [
             "id",
-            "school",
             "exam",
             "student",
             "subject",
@@ -24,7 +22,7 @@ class GradeSerializer(serializers.ModelSerializer):
             "remarks",
             "entered_by",
         ]
-        read_only_fields = ["school", "entered_by"]
+        read_only_fields = ["entered_by"]
 
     def validate_max_score(self, value):
         if value <= 0:

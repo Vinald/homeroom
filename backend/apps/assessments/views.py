@@ -12,13 +12,13 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.viewsets import ModelViewSet
 
 from apps.academics.models import ClassSubjectTeacher, Enrollment, Section, Subject
 from apps.accounts.models import StudentProfile
 from apps.accounts.utils import is_parent_of
 from apps.attendance.models import AttendanceRecord
 from apps.core.permissions import SchoolStaffReadOnlyOrAdminWrite
-from apps.core.viewsets import TenantScopedModelViewSet
 
 from .models import Exam, Grade
 from .permissions import GradePermission
@@ -34,13 +34,13 @@ def _teacher_subject_ids(user):
     )
 
 
-class ExamViewSet(TenantScopedModelViewSet):
+class ExamViewSet(ModelViewSet):
     queryset = Exam.objects.all()
     serializer_class = ExamSerializer
     permission_classes = [SchoolStaffReadOnlyOrAdminWrite]
 
 
-class GradeViewSet(TenantScopedModelViewSet):
+class GradeViewSet(ModelViewSet):
     queryset = Grade.objects.select_related("student__user", "subject", "exam")
     serializer_class = GradeSerializer
     permission_classes = [GradePermission]
@@ -69,8 +69,7 @@ class GradeViewSet(TenantScopedModelViewSet):
         subject = serializer.validated_data["subject"]
         if user.role == user.Role.TEACHER and subject.id not in _teacher_subject_ids(user):
             raise PermissionDenied("You do not teach this subject.")
-        school_id = subject.school_id if user.role == user.Role.PLATFORM_ADMIN else user.school_id
-        serializer.save(school_id=school_id, entered_by=user)
+        serializer.save(entered_by=user)
 
     @action(detail=False, methods=["post"])
     def bulk(self, request):
@@ -90,8 +89,6 @@ class GradeViewSet(TenantScopedModelViewSet):
         records = data["records"]
 
         user = request.user
-        if user.role != user.Role.PLATFORM_ADMIN and section.school_id != user.school_id:
-            raise PermissionDenied("That section is not in your school.")
         if user.role == user.Role.TEACHER and not ClassSubjectTeacher.objects.filter(
             section=section, subject=subject, teacher=user.teacher_profile
         ).exists():
@@ -120,7 +117,6 @@ class GradeViewSet(TenantScopedModelViewSet):
                     student_id=record["student"],
                     subject=subject,
                     defaults={
-                        "school_id": section.school_id,
                         "score": record["score"],
                         "max_score": max_score,
                         "remarks": record.get("remarks", ""),
@@ -172,13 +168,10 @@ def _check_report_card_access(user, student):
         raise PermissionDenied("You can only view your own report card.")
     if user.role == user.Role.PARENT and not is_parent_of(user, student):
         raise PermissionDenied("You can only view your own child's report card.")
-    if user.role != user.Role.PLATFORM_ADMIN and student.school_id != user.school_id:
-        raise PermissionDenied("That student is not in your school.")
-    # Teacher scoping here is school-level, not subject-level — same
-    # simplification as attendance's student-history lookup (see
-    # PHASE2_CHECKLIST.md notes): any teacher can look up any student's
-    # report within their own school; writing grades is still locked
-    # to subjects they actually teach (see perform_create/bulk above).
+    # Teacher scoping here is deliberately open — same simplification as
+    # attendance's student-history lookup: any teacher can look up any
+    # student's report; writing grades is still locked to subjects they
+    # actually teach (see perform_create/bulk above).
 
 
 class ReportCardView(APIView):

@@ -1,9 +1,9 @@
 from django.db import models
 
-from apps.core.models import TenantScopedModel
+from apps.core.models import AuditModel
 
 
-class FeeStructure(TenantScopedModel):
+class FeeStructure(AuditModel):
     academic_year = models.ForeignKey(
         "academics.AcademicYear", on_delete=models.CASCADE, related_name="fee_structures"
     )
@@ -24,7 +24,7 @@ class FeeStructure(TenantScopedModel):
         return f"{self.name} — {self.amount}"
 
 
-class Invoice(TenantScopedModel):
+class Invoice(AuditModel):
     class Status(models.TextChoices):
         UNPAID = "unpaid", "Unpaid"
         PARTIAL = "partial", "Partial"
@@ -58,7 +58,7 @@ class Invoice(TenantScopedModel):
         return f"{self.student} — {self.fee_structure.name} ({self.status})"
 
 
-class Payment(TenantScopedModel):
+class Payment(AuditModel):
     class Method(models.TextChoices):
         CASH = "cash", "Cash"
         BANK = "bank", "Bank transfer"

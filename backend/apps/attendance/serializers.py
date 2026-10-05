@@ -6,8 +6,8 @@ from .models import AttendanceRecord
 class AttendanceRecordSerializer(serializers.ModelSerializer):
     class Meta:
         model = AttendanceRecord
-        fields = ["id", "school", "student", "section", "date", "status", "marked_by", "remarks"]
-        read_only_fields = ["school", "marked_by"]
+        fields = ["id", "student", "section", "date", "status", "marked_by", "remarks"]
+        read_only_fields = ["marked_by"]
 
 
 class BulkAttendanceEntrySerializer(serializers.Serializer):
