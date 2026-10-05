@@ -14,29 +14,10 @@ const THEME_TOGGLE_STEP: TourStep = {
 const ASK_AI_STEP = (href: string): TourStep => ({
   target: `nav a[href="${href}"]`,
   title: "Ask AI",
-  body: "Ask plain-English questions about attendance or fees, or say \"create a school\" to walk through adding one.",
+  body: "Ask plain-English questions about attendance or fee collection, like \"which sections have attendance below 80%?\" or \"who has outstanding fees?\"",
 });
 
 export const TOUR_STEPS: Record<string, TourStep[]> = {
-  platform_admin: [
-    {
-      target: null,
-      title: "Welcome to Homeroom",
-      body: "Here's a quick look at what you can do as a platform admin.",
-    },
-    {
-      target: 'nav a[href="/platform-admin"]',
-      title: "Schools",
-      body: "See every school on the platform, its subscription plan, and how many students it has.",
-    },
-    ASK_AI_STEP("/platform-admin/assistant"),
-    {
-      target: '[data-tour="user-info"]',
-      title: "Your account",
-      body: "Your email and role are always shown here, with sign-out right next to it.",
-    },
-    THEME_TOGGLE_STEP,
-  ],
   school_admin: [
     {
       target: null,
@@ -84,11 +65,6 @@ export const TOUR_STEPS: Record<string, TourStep[]> = {
       target: 'nav a[href="/school-admin/website"]',
       title: "Website",
       body: "Edit the public website visitors see for your school.",
-    },
-    {
-      target: 'nav a[href="/school-admin/billing"]',
-      title: "Billing",
-      body: "Manage your school's own subscription with Homeroom.",
     },
     ASK_AI_STEP("/school-admin/assistant"),
     THEME_TOGGLE_STEP,

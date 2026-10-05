@@ -8,9 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatusBadge } from "@/components/status-badge";
-import { useCurrentUser } from "@/lib/hooks";
 import { errorMessage } from "@/lib/api-client";
-import { getMySchool, updateMySchool } from "@/lib/api/schools";
 import {
   createAnnouncement,
   createHeroSlide,
@@ -35,6 +33,7 @@ import {
   updateMediaItem,
   updatePage,
   updateSiteBannerImage,
+  updateSiteBranding,
   updateSiteSettings,
   updateStaffMember,
 } from "@/lib/api/website";
@@ -45,9 +44,7 @@ function todayIsoDateTime() {
 
 export default function WebsitePage() {
   const queryClient = useQueryClient();
-  const { data: user } = useCurrentUser();
   const { data: settings } = useQuery({ queryKey: ["site-settings"], queryFn: getSiteSettings });
-  const { data: mySchool } = useQuery({ queryKey: ["my-school"], queryFn: getMySchool });
   const { data: pages } = useQuery({ queryKey: ["admin-pages"], queryFn: listAdminPages });
   const { data: announcements } = useQuery({
     queryKey: ["admin-announcements"],
@@ -82,9 +79,9 @@ export default function WebsitePage() {
 
   const [brandingLogo, setBrandingLogo] = useState<File | null>(null);
   const brandingMutation = useMutation({
-    mutationFn: updateMySchool,
+    mutationFn: updateSiteBranding,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["my-school"] });
+      queryClient.invalidateQueries({ queryKey: ["site-settings"] });
       setBrandingLogo(null);
     },
   });
@@ -208,7 +205,7 @@ export default function WebsitePage() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-media"] }),
   });
 
-  const previewUrl = user?.school_subdomain ? `/site/${user.school_subdomain}` : null;
+  const previewUrl = "/site";
 
   return (
     <div className="flex flex-col gap-6">
@@ -227,7 +224,7 @@ export default function WebsitePage() {
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <form
-            key={mySchool?.id ?? "loading"}
+            key={settings?.id ?? "loading"}
             className="grid grid-cols-2 gap-4 md:grid-cols-4"
             onSubmit={(e) => {
               e.preventDefault();
@@ -241,9 +238,9 @@ export default function WebsitePage() {
           >
             <div className="flex flex-col gap-2">
               <Label htmlFor="logo">Logo</Label>
-              {mySchool?.logo && (
+              {settings?.logo && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={mySchool.logo} alt="Current logo" className="h-10 w-10 rounded object-cover" />
+                <img src={settings.logo} alt="Current logo" className="h-10 w-10 rounded object-cover" />
               )}
               <input
                 id="logo"
@@ -259,7 +256,7 @@ export default function WebsitePage() {
                 id="theme_primary_color"
                 name="theme_primary_color"
                 type="color"
-                defaultValue={mySchool?.theme_primary_color || "#000000"}
+                defaultValue={settings?.theme_primary_color || "#000000"}
                 className="h-10 w-16"
               />
             </div>
@@ -269,7 +266,7 @@ export default function WebsitePage() {
                 id="theme_secondary_color"
                 name="theme_secondary_color"
                 type="color"
-                defaultValue={mySchool?.theme_secondary_color || "#000000"}
+                defaultValue={settings?.theme_secondary_color || "#000000"}
                 className="h-10 w-16"
               />
             </div>

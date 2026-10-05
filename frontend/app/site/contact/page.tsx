@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,19 +12,18 @@ import { PageBanner } from "@/components/page-banner";
 import { errorMessage } from "@/lib/api-client";
 import { getPublicPages, getPublicSite, submitContactMessage } from "@/lib/api/website";
 
-export default function SchoolSiteContactPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = use(params);
-  const { data: site } = useQuery({ queryKey: ["public-site", slug], queryFn: () => getPublicSite(slug) });
+export default function SchoolSiteContactPage() {
+  const { data: site } = useQuery({ queryKey: ["public-site"], queryFn: () => getPublicSite() });
   const { data: pages } = useQuery({
-    queryKey: ["public-pages", slug],
-    queryFn: () => getPublicPages(slug),
+    queryKey: ["public-pages"],
+    queryFn: () => getPublicPages(),
   });
 
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
   const [validationError, setValidationError] = useState<string | null>(null);
 
   const mutation = useMutation({
-    mutationFn: () => submitContactMessage(slug, form),
+    mutationFn: () => submitContactMessage(form),
     onSuccess: () => {
       setValidationError(null);
       setForm({ name: "", email: "", subject: "", message: "" });
@@ -43,9 +42,9 @@ export default function SchoolSiteContactPage({ params }: { params: Promise<{ sl
 
   return (
     <div className="min-h-screen bg-background">
-      <SiteTopBar slug={slug} site={site} />
-      <SiteHeader slug={slug} site={site} pages={pages} />
-      <PageBanner slug={slug} site={site} title="Contact Us" />
+      <SiteTopBar site={site} />
+      <SiteHeader site={site} pages={pages} />
+      <PageBanner site={site} title="Contact Us" />
       <main className="mx-auto max-w-2xl px-6 py-16">
         {site?.contact_email && (
           <p className="mt-2 text-muted-foreground">
@@ -111,7 +110,7 @@ export default function SchoolSiteContactPage({ params }: { params: Promise<{ sl
           </form>
         )}
       </main>
-      <SiteFooter slug={slug} site={site} pages={pages} />
+      <SiteFooter site={site} pages={pages} />
     </div>
   );
 }

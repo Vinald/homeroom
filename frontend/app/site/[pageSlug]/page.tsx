@@ -11,17 +11,17 @@ import { getPublicPage, getPublicPages, getPublicSite } from "@/lib/api/website"
 export default function SchoolSiteSubPage({
   params,
 }: {
-  params: Promise<{ slug: string; pageSlug: string }>;
+  params: Promise<{ pageSlug: string }>;
 }) {
-  const { slug, pageSlug } = use(params);
-  const { data: site } = useQuery({ queryKey: ["public-site", slug], queryFn: () => getPublicSite(slug) });
+  const { pageSlug } = use(params);
+  const { data: site } = useQuery({ queryKey: ["public-site"], queryFn: () => getPublicSite() });
   const { data: pages } = useQuery({
-    queryKey: ["public-pages", slug],
-    queryFn: () => getPublicPages(slug),
+    queryKey: ["public-pages"],
+    queryFn: () => getPublicPages(),
   });
   const { data: page, isLoading, isError } = useQuery({
-    queryKey: ["public-page", slug, pageSlug],
-    queryFn: () => getPublicPage(slug, pageSlug),
+    queryKey: ["public-page", pageSlug],
+    queryFn: () => getPublicPage(pageSlug),
   });
 
   if (isLoading) {
@@ -33,13 +33,13 @@ export default function SchoolSiteSubPage({
 
   return (
     <div className="min-h-screen bg-background">
-      <SiteTopBar slug={slug} site={site} />
-      <SiteHeader slug={slug} site={site} pages={pages} />
-      <PageBanner slug={slug} site={site} title={page.title} />
+      <SiteTopBar site={site} />
+      <SiteHeader site={site} pages={pages} />
+      <PageBanner site={site} title={page.title} />
       <main className="mx-auto max-w-3xl px-6 py-16">
         <p className="whitespace-pre-wrap text-muted-foreground">{page.content}</p>
       </main>
-      <SiteFooter slug={slug} site={site} pages={pages} />
+      <SiteFooter site={site} pages={pages} />
     </div>
   );
 }
