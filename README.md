@@ -39,6 +39,10 @@ docker compose exec backend python manage.py seed_demo_data
 See the wiki's [Getting Started](https://github.com/Vinald/homeroom/wiki/Getting-Started)
 page for demo account logins and a walkthrough of what each role can do.
 
+Homeroom is sold and deployed as a standalone, self-hosted instance per school client (not
+rented multi-tenant SaaS). See the wiki's [Self-Hosting](https://github.com/Vinald/homeroom/wiki/Self-Hosting)
+page for production deployment via Docker Compose and versioned GHCR images.
+
 ## Project structure
 
 ```
