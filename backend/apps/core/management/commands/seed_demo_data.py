@@ -9,44 +9,15 @@ from PIL import Image
 
 from apps.academics.models import AcademicYear, ClassSubjectTeacher, Enrollment, SchoolClass, Section, Subject
 from apps.accounts.models import ParentProfile, StudentProfile, TeacherProfile, User
-from apps.billing.models import Plan, Subscription
-from apps.tenants.models import School
 from apps.website.models import Announcement, HeroSlide, MediaItem, Page, SiteSettings, StaffMember
 
 DEMO_PASSWORD = "password123"
 DEMO_SUBJECTS = [("MATH", "Mathematics"), ("ENG", "English")]
 
-DEMO_PAGES = [
-    ("about", "About Us", "{name} has served this community since 1990."),
-    ("admissions", "Admissions", "Applications open in August. Contact us to schedule a campus tour."),
-]
-DEMO_ANNOUNCEMENTS = [
-    ("Sports Day", "Annual sports day is next Friday."),
-    ("School reopens Sept 1", "Welcome back!"),
-]
-DEMO_HERO_SLIDES = [
-    ("Welcome to {name}", "Excellence in education since 1990.", "#8B1A1A"),
-    ("Nurturing Every Learner", "Small class sizes, dedicated teachers.", "#1A1A8B"),
-    ("A Community of Learners", "Academics, arts, and athletics for every student.", "#1A6B1A"),
-    ("Join Us Today", "Enrollment is open for the new academic year.", "#6B4E1A"),
-]
-DEMO_STAFF = [
-    ("Principal", "#8B1A1A"),
-    ("Vice Principal", "#1A1A8B"),
-    ("Head of Academics", "#1A6B1A"),
-    ("Head Teacher — Primary", "#6B4E1A"),
-    ("Sports Director", "#4E1A6B"),
-    ("School Counselor", "#1A6B6B"),
-]
-DEMO_STAFF_NAMES = ["Alex Morgan", "Jordan Lee", "Taylor Brooks", "Casey Rivera", "Morgan Kim", "Riley Chen"]
-DEMO_GALLERY = [
-    ("Sports Day", "events", "#8B1A1A"),
-    ("Science Fair", "academics", "#1A1A8B"),
-    ("Graduation Ceremony", "events", "#1A6B1A"),
-    ("Library", "campus", "#6B4E1A"),
-    ("Campus Grounds", "campus", "#4E1A6B"),
-    ("Art Exhibition", "academics", "#1A6B6B"),
-]
+SCHOOL_NAME = "Aquila International School"
+SCHOOL_SLUG = "aquila"
+TEACHER_COUNT = 2
+STUDENT_COUNT = 3
 
 # Real content pulled from the aquila reference project (the user's own earlier, single-school
 # site) — actual copy and photos, not generated placeholders. See seed_assets/aquila/ for images.
@@ -54,6 +25,8 @@ AQUILA_TAGLINE = "Growing Together, Achieving More"
 AQUILA_CONTACT_EMAIL = "info@aquilainternational.sc.ug"
 AQUILA_CONTACT_PHONE = "+256 393 247 828"
 AQUILA_ADDRESS = "Bombo Road, Plot 422, Block 10, Wakiso"
+AQUILA_THEME_PRIMARY = "#8B1A1A"
+AQUILA_THEME_SECONDARY = "#C8922A"
 
 AQUILA_PAGES = [
     (
@@ -193,90 +166,12 @@ def _image_source(value, size=(800, 500)):
 
 
 class Command(BaseCommand):
-    help = "Seed demo data (schools, users of every role, a class/section/subjects/enrollments) for local development."
+    help = "Seed demo data (one school's worth: admin, teachers, students, a class/section/subjects/enrollments, and website content) for local development."
 
     def handle(self, *args, **options):
-        platform_admin, created = User.objects.get_or_create(
-            email="admin@example.com",
-            defaults={"role": User.Role.PLATFORM_ADMIN, "is_staff": True, "is_superuser": True},
-        )
-        if created:
-            platform_admin.set_password(DEMO_PASSWORD)
-            platform_admin.save()
-        self._log(created, "platform admin", platform_admin.email)
-
-        self._seed_school(
-            name="Aquila International School",
-            subdomain="aquila",
-            teacher_count=2,
-            student_count=3,
-            plan_slug="enterprise",
-            theme_primary_color="#8B1A1A",
-            theme_secondary_color="#C8922A",
-            tagline=AQUILA_TAGLINE,
-            contact_email=AQUILA_CONTACT_EMAIL,
-            contact_phone=AQUILA_CONTACT_PHONE,
-            address=AQUILA_ADDRESS,
-            social_links={},
-            pages=AQUILA_PAGES,
-            announcements=AQUILA_ANNOUNCEMENTS,
-            hero_slides=AQUILA_HERO_SLIDES,
-            staff=AQUILA_STAFF,
-            gallery=AQUILA_GALLERY,
-        )
-        self._seed_school(
-            name="Greenwood High School",
-            subdomain="greenwood",
-            teacher_count=2,
-            student_count=3,
-            plan_slug="growth",
-        )
-        self._seed_school(
-            name="Riverside Academy",
-            subdomain="riverside",
-            teacher_count=1,
-            student_count=2,
-            plan_slug="starter",
-        )
-
-        self.stdout.write(self.style.SUCCESS(f"\nDone. Demo password for every seeded account: {DEMO_PASSWORD}"))
-
-    def _seed_school(
-        self,
-        *,
-        name,
-        subdomain,
-        teacher_count,
-        student_count,
-        plan_slug,
-        theme_primary_color=None,
-        theme_secondary_color=None,
-        tagline=None,
-        contact_email=None,
-        contact_phone=None,
-        address=None,
-        social_links=None,
-        pages=None,
-        announcements=None,
-        hero_slides=None,
-        staff=None,
-        gallery=None,
-    ):
-        school, created = School.objects.get_or_create(
-            subdomain=subdomain, defaults={"name": name}
-        )
-        self._log(created, "school", school.name)
-
-        plan = Plan.objects.get(slug=plan_slug)
-        subscription, created = Subscription.objects.get_or_create(
-            school=school, defaults={"plan": plan, "status": Subscription.Status.ACTIVE}
-        )
-        self._log(created, "subscription", f"{school.name} -> {plan.name}")
-
-        admin_email = f"admin@{subdomain}.edu"
         school_admin, created = User.objects.get_or_create(
-            email=admin_email,
-            defaults={"role": User.Role.SCHOOL_ADMIN, "school": school, "first_name": "Sam", "last_name": "Admin"},
+            email=f"admin@{SCHOOL_SLUG}.edu",
+            defaults={"role": User.Role.SCHOOL_ADMIN, "first_name": "Sam", "last_name": "Admin"},
         )
         if created:
             school_admin.set_password(DEMO_PASSWORD)
@@ -284,13 +179,12 @@ class Command(BaseCommand):
         self._log(created, "school admin", school_admin.email)
 
         students = []
-        for i in range(1, student_count + 1):
-            email = f"student{i}@{subdomain}.edu"
+        for i in range(1, STUDENT_COUNT + 1):
+            email = f"student{i}@{SCHOOL_SLUG}.edu"
             user, created = User.objects.get_or_create(
                 email=email,
                 defaults={
                     "role": User.Role.STUDENT,
-                    "school": school,
                     "first_name": f"Student{i}",
                     "last_name": "Demo",
                 },
@@ -300,20 +194,18 @@ class Command(BaseCommand):
                 user.save()
                 StudentProfile.objects.create(
                     user=user,
-                    school=school,
-                    admission_no=f"{subdomain.upper()}-{i:04d}",
+                    admission_no=f"{SCHOOL_SLUG.upper()}-{i:04d}",
                 )
             self._log(created, "student", user.email)
             students.append(user)
 
         teachers = []
-        for i in range(1, teacher_count + 1):
-            email = f"teacher{i}@{subdomain}.edu"
+        for i in range(1, TEACHER_COUNT + 1):
+            email = f"teacher{i}@{SCHOOL_SLUG}.edu"
             user, created = User.objects.get_or_create(
                 email=email,
                 defaults={
                     "role": User.Role.TEACHER,
-                    "school": school,
                     "first_name": f"Teacher{i}",
                     "last_name": "Demo",
                 },
@@ -321,16 +213,15 @@ class Command(BaseCommand):
             if created:
                 user.set_password(DEMO_PASSWORD)
                 user.save()
-                TeacherProfile.objects.create(user=user, school=school)
+                TeacherProfile.objects.create(user=user)
             self._log(created, "teacher", user.email)
             teachers.append(user)
 
-        parent_email = f"parent1@{subdomain}.edu"
+        parent_email = f"parent1@{SCHOOL_SLUG}.edu"
         parent_user, created = User.objects.get_or_create(
             email=parent_email,
             defaults={
                 "role": User.Role.PARENT,
-                "school": school,
                 "first_name": "Parent",
                 "last_name": "Demo",
             },
@@ -338,32 +229,19 @@ class Command(BaseCommand):
         if created:
             parent_user.set_password(DEMO_PASSWORD)
             parent_user.save()
-            parent_profile = ParentProfile.objects.create(user=parent_user, school=school)
+            parent_profile = ParentProfile.objects.create(user=parent_user)
             for student_user in students:
                 parent_profile.children.add(student_user.student_profile)
         self._log(created, "parent", parent_user.email)
 
-        self._seed_academics(school=school, students=students, teachers=teachers)
-        self._seed_website(
-            school=school,
-            theme_primary_color=theme_primary_color,
-            theme_secondary_color=theme_secondary_color,
-            tagline=tagline,
-            contact_email=contact_email,
-            contact_phone=contact_phone,
-            address=address,
-            social_links=social_links,
-            pages=pages,
-            announcements=announcements,
-            hero_slides=hero_slides,
-            staff=staff,
-            gallery=gallery,
-        )
+        self._seed_academics(students=students, teachers=teachers)
+        self._seed_website()
 
-    def _seed_academics(self, *, school, students, teachers):
+        self.stdout.write(self.style.SUCCESS(f"\nDone. Demo password for every seeded account: {DEMO_PASSWORD}"))
+
+    def _seed_academics(self, *, students, teachers):
         today = datetime.date.today()
         academic_year, created = AcademicYear.objects.get_or_create(
-            school=school,
             name=f"{today.year}/{today.year + 1}",
             defaults={
                 "start_date": today,
@@ -374,20 +252,16 @@ class Command(BaseCommand):
         self._log(created, "academic year", academic_year.name)
 
         school_class, created = SchoolClass.objects.get_or_create(
-            school=school, academic_year=academic_year, name="Grade 9"
+            academic_year=academic_year, name="Grade 9"
         )
         self._log(created, "class", school_class.name)
 
-        section, created = Section.objects.get_or_create(
-            school=school, school_class=school_class, name="A"
-        )
+        section, created = Section.objects.get_or_create(school_class=school_class, name="A")
         self._log(created, "section", str(section))
 
         subjects = []
         for code, subject_name in DEMO_SUBJECTS:
-            subject, created = Subject.objects.get_or_create(
-                school=school, code=code, defaults={"name": subject_name}
-            )
+            subject, created = Subject.objects.get_or_create(code=code, defaults={"name": subject_name})
             self._log(created, "subject", subject.code)
             subjects.append(subject)
 
@@ -401,120 +275,86 @@ class Command(BaseCommand):
             for i, subject in enumerate(subjects):
                 teacher_profile = teachers[i % len(teachers)].teacher_profile
                 assignment, created = ClassSubjectTeacher.objects.get_or_create(
-                    school=school, section=section, subject=subject,
+                    section=section, subject=subject,
                     defaults={"teacher": teacher_profile},
                 )
                 self._log(created, "subject-teacher assignment", f"{subject.code} -> {teacher_profile}")
 
         for student_user in students:
             enrollment, created = Enrollment.objects.get_or_create(
-                school=school,
                 student=student_user.student_profile,
                 academic_year=academic_year,
                 defaults={"section": section},
             )
             self._log(created, "enrollment", f"{student_user.email} -> {section}")
 
-    def _seed_website(
-        self,
-        *,
-        school,
-        theme_primary_color=None,
-        theme_secondary_color=None,
-        tagline=None,
-        contact_email=None,
-        contact_phone=None,
-        address=None,
-        social_links=None,
-        pages=None,
-        announcements=None,
-        hero_slides=None,
-        staff=None,
-        gallery=None,
-    ):
-        if not school.theme_primary_color and not school.theme_secondary_color:
-            school.theme_primary_color = theme_primary_color or "#8B1A1A"
-            school.theme_secondary_color = theme_secondary_color or "#C8922A"
-            school.save(update_fields=["theme_primary_color", "theme_secondary_color"])
-            self.stdout.write(self.style.SUCCESS(f"  set brand colors: {school.name}"))
+    def _seed_website(self):
+        settings_obj = SiteSettings.get_solo()
+        if not settings_obj.name:
+            settings_obj.name = SCHOOL_NAME
+            settings_obj.theme_primary_color = AQUILA_THEME_PRIMARY
+            settings_obj.theme_secondary_color = AQUILA_THEME_SECONDARY
+            settings_obj.tagline = AQUILA_TAGLINE
+            settings_obj.contact_email = AQUILA_CONTACT_EMAIL
+            settings_obj.contact_phone = AQUILA_CONTACT_PHONE
+            settings_obj.address = AQUILA_ADDRESS
+            settings_obj.social_links = {}
+            settings_obj.save()
+            self.stdout.write(self.style.SUCCESS(f"  set site settings: {SCHOOL_NAME}"))
+        else:
+            self.stdout.write("  site settings already set")
 
-        settings_obj, created = SiteSettings.objects.get_or_create(
-            school=school,
-            defaults={
-                "tagline": tagline or "Excellence in education since 1990",
-                "contact_email": contact_email or f"info@{school.subdomain}.edu",
-                "contact_phone": contact_phone or "",
-                "address": address or "123 Main St",
-                "social_links": (
-                    social_links
-                    if social_links is not None
-                    else {"facebook": f"https://facebook.com/{school.subdomain}"}
-                ),
-            },
-        )
-        self._log(created, "site settings", school.name)
-
-        for slug, title, body_template in pages or DEMO_PAGES:
+        for slug, title, body_template in AQUILA_PAGES:
             page, created = Page.objects.get_or_create(
-                school=school,
                 slug=slug,
                 defaults={
                     "title": title,
-                    "content": body_template.format(name=school.name),
+                    "content": body_template.format(name=SCHOOL_NAME),
                     "is_published": True,
                 },
             )
-            self._log(created, "page", f"{school.name} -> {page.title}")
+            self._log(created, "page", f"{SCHOOL_NAME} -> {page.title}")
 
-        for title, body in announcements or DEMO_ANNOUNCEMENTS:
+        for title, body in AQUILA_ANNOUNCEMENTS:
             announcement, created = Announcement.objects.get_or_create(
-                school=school,
                 title=title,
                 defaults={"body": body, "is_published": True, "published_at": timezone.now()},
             )
-            self._log(created, "announcement", f"{school.name} -> {announcement.title}")
+            self._log(created, "announcement", f"{SCHOOL_NAME} -> {announcement.title}")
 
-        for order, (title_template, description, image_source) in enumerate(
-            hero_slides or DEMO_HERO_SLIDES, start=1
-        ):
-            title = title_template.format(name=school.name)
+        for order, (title_template, description, image_source) in enumerate(AQUILA_HERO_SLIDES, start=1):
+            title = title_template.format(name=SCHOOL_NAME)
             slide, created = HeroSlide.objects.get_or_create(
-                school=school,
                 title=title,
                 defaults={"description": description, "order": order, "is_published": True},
             )
             if created:
-                slide.image.save(f"hero-{school.subdomain}-{order}.jpg", _image_source(image_source), save=True)
-            self._log(created, "hero slide", f"{school.name} -> {title}")
+                slide.image.save(f"hero-{SCHOOL_SLUG}-{order}.jpg", _image_source(image_source), save=True)
+            self._log(created, "hero slide", f"{SCHOOL_NAME} -> {title}")
 
-        for order, (name, title, image_source) in enumerate(staff or self._default_staff(), start=1):
+        for order, (name, title, image_source) in enumerate(AQUILA_STAFF, start=1):
             member, created = StaffMember.objects.get_or_create(
-                school=school,
                 name=name,
                 defaults={"title": title, "order": order, "is_published": True},
             )
             if created:
                 member.photo.save(
-                    f"staff-{school.subdomain}-{order}.jpg", _image_source(image_source, size=(300, 300)), save=True
+                    f"staff-{SCHOOL_SLUG}-{order}.jpg", _image_source(image_source, size=(300, 300)), save=True
                 )
-            self._log(created, "staff member", f"{school.name} -> {name} ({title})")
+            self._log(created, "staff member", f"{SCHOOL_NAME} -> {name} ({title})")
 
-        for caption, category, image_source in gallery or DEMO_GALLERY:
+        for caption, category, image_source in AQUILA_GALLERY:
             item, created = MediaItem.objects.get_or_create(
-                school=school,
                 caption=caption,
                 defaults={"gallery_category": category, "is_published": True},
             )
             if created:
                 item.image.save(
-                    f"media-{school.subdomain}-{caption.lower().replace(' ', '-')}.jpg",
+                    f"media-{SCHOOL_SLUG}-{caption.lower().replace(' ', '-')}.jpg",
                     _image_source(image_source, size=(600, 450)),
                     save=True,
                 )
-            self._log(created, "gallery image", f"{school.name} -> {caption}")
-
-    def _default_staff(self):
-        return [(name, title, color) for (title, color), name in zip(DEMO_STAFF, DEMO_STAFF_NAMES)]
+            self._log(created, "gallery image", f"{SCHOOL_NAME} -> {caption}")
 
     def _log(self, created, kind, identifier):
         if created:

@@ -6,4 +6,4 @@ from .models import AttendanceRecord
 @admin.register(AttendanceRecord)
 class AttendanceRecordAdmin(admin.ModelAdmin):
     list_display = ("student", "section", "date", "status", "marked_by")
-    list_filter = ("status", "date", "school")
+    list_filter = ("status", "date")

@@ -29,20 +29,12 @@ router.register("website/contact-messages", ContactMessageViewSet, basename="web
 
 urlpatterns = router.urls + [
     path("website/settings/", SiteSettingsView.as_view(), name="website-settings"),
-    path("public/<slug:school_slug>/site/", PublicSiteView.as_view(), name="public-site"),
-    path("public/<slug:school_slug>/pages/", PublicPagesView.as_view(), name="public-pages"),
-    path("public/<slug:school_slug>/pages/<slug:slug>/", PublicPageDetailView.as_view(), name="public-page"),
-    path(
-        "public/<slug:school_slug>/announcements/",
-        PublicAnnouncementsView.as_view(),
-        name="public-announcements",
-    ),
-    path("public/<slug:school_slug>/media/", PublicMediaView.as_view(), name="public-media"),
-    path(
-        "public/<slug:school_slug>/hero-slides/",
-        PublicHeroSlidesView.as_view(),
-        name="public-hero-slides",
-    ),
-    path("public/<slug:school_slug>/staff/", PublicStaffView.as_view(), name="public-staff"),
-    path("public/<slug:school_slug>/contact/", PublicContactSubmitView.as_view(), name="public-contact"),
+    path("public/site/", PublicSiteView.as_view(), name="public-site"),
+    path("public/pages/", PublicPagesView.as_view(), name="public-pages"),
+    path("public/pages/<slug:slug>/", PublicPageDetailView.as_view(), name="public-page"),
+    path("public/announcements/", PublicAnnouncementsView.as_view(), name="public-announcements"),
+    path("public/media/", PublicMediaView.as_view(), name="public-media"),
+    path("public/hero-slides/", PublicHeroSlidesView.as_view(), name="public-hero-slides"),
+    path("public/staff/", PublicStaffView.as_view(), name="public-staff"),
+    path("public/contact/", PublicContactSubmitView.as_view(), name="public-contact"),
 ]

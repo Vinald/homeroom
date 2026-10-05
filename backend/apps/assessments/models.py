@@ -1,9 +1,9 @@
 from django.db import models
 
-from apps.core.models import TenantScopedModel
+from apps.core.models import AuditModel
 
 
-class Exam(TenantScopedModel):
+class Exam(AuditModel):
     academic_year = models.ForeignKey(
         "academics.AcademicYear", on_delete=models.CASCADE, related_name="exams"
     )
@@ -23,7 +23,7 @@ class Exam(TenantScopedModel):
         return f"{self.name} ({self.academic_year.name})"
 
 
-class Grade(TenantScopedModel):
+class Grade(AuditModel):
     exam = models.ForeignKey(Exam, on_delete=models.CASCADE, related_name="grades")
     student = models.ForeignKey(
         "accounts.StudentProfile", on_delete=models.CASCADE, related_name="grades"

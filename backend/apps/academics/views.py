@@ -3,9 +3,9 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.viewsets import ModelViewSet
 
 from apps.core.permissions import SchoolStaffReadOnlyOrAdminWrite
-from apps.core.viewsets import TenantScopedModelViewSet
 
 from .models import AcademicYear, ClassSubjectTeacher, Enrollment, SchoolClass, Section, Subject
 from .serializers import (
@@ -19,7 +19,7 @@ from .serializers import (
 from .services import section_roster, teacher_section_ids
 
 
-class AcademicYearViewSet(TenantScopedModelViewSet):
+class AcademicYearViewSet(ModelViewSet):
     """
     Viewset for managing academic years.
     
@@ -33,7 +33,7 @@ class AcademicYearViewSet(TenantScopedModelViewSet):
     serializer_class = AcademicYearSerializer
 
 
-class SchoolClassViewSet(TenantScopedModelViewSet):
+class SchoolClassViewSet(ModelViewSet):
     """
     Viewset for managing school classes.
     
@@ -64,14 +64,14 @@ class SchoolClassViewSet(TenantScopedModelViewSet):
                 data={**request.data, "school_class": school_class.id}
             )
             serializer.is_valid(raise_exception=True)
-            serializer.save(school_id=school_class.school_id)
+            serializer.save()
             return Response(serializer.data, status=201)
 
         sections = school_class.sections.all()
         return Response(SectionSerializer(sections, many=True).data)
 
 
-class SectionViewSet(TenantScopedModelViewSet):
+class SectionViewSet(ModelViewSet):
     """
     Viewset for managing sections.
     
@@ -101,11 +101,11 @@ class SectionViewSet(TenantScopedModelViewSet):
             data={**request.data, "section": section.id}
         )
         serializer.is_valid(raise_exception=True)
-        serializer.save(school_id=section.school_id)
+        serializer.save()
         return Response(serializer.data, status=201)
 
 
-class SubjectViewSet(TenantScopedModelViewSet):
+class SubjectViewSet(ModelViewSet):
     """
     Viewset for managing subjects.
     
@@ -122,7 +122,7 @@ class SubjectViewSet(TenantScopedModelViewSet):
     permission_classes = [SchoolStaffReadOnlyOrAdminWrite]
 
 
-class EnrollmentViewSet(TenantScopedModelViewSet):
+class EnrollmentViewSet(ModelViewSet):
     """
     Viewset for managing enrollments.
     
@@ -136,7 +136,7 @@ class EnrollmentViewSet(TenantScopedModelViewSet):
     serializer_class = EnrollmentSerializer
 
 
-class ClassSubjectTeacherViewSet(TenantScopedModelViewSet):
+class ClassSubjectTeacherViewSet(ModelViewSet):
     """
     Viewset for managing class subject teachers.
     
@@ -168,11 +168,8 @@ class MySectionsView(APIView):
         user = request.user
         if user.role == user.Role.TEACHER:
             sections = Section.objects.filter(id__in=teacher_section_ids(user))
-        elif user.role == user.Role.PLATFORM_ADMIN:
-            school_id = request.query_params.get("school")
-            sections = Section.objects.filter(school_id=school_id) if school_id else Section.objects.none()
         else:
-            sections = Section.objects.filter(school_id=user.school_id)
+            sections = Section.objects.all()
 
         sections = sections.select_related("school_class")
         return Response(
@@ -196,8 +193,6 @@ class SectionRosterView(APIView):
     def get(self, request, section_id):
         section = get_object_or_404(Section, pk=section_id)
         user = request.user
-        if user.role != user.Role.PLATFORM_ADMIN and section.school_id != user.school_id:
-            raise PermissionDenied("That section is not in your school.")
         if user.role == user.Role.TEACHER and section.id not in teacher_section_ids(user):
             raise PermissionDenied("You are not assigned to this section.")
 

@@ -2,7 +2,7 @@ from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.contrib.auth.models import PermissionsMixin
 from django.db import models
 
-from apps.core.models import TenantScopedModel
+from apps.core.models import AuditModel
 
 
 class UserManager(BaseUserManager):
@@ -25,19 +25,14 @@ class UserManager(BaseUserManager):
     def create_superuser(self, email, password=None, **extra_fields):
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
-        extra_fields.setdefault("role", User.Role.PLATFORM_ADMIN)
+        extra_fields.setdefault("role", User.Role.SCHOOL_ADMIN)
         return self._create_user(email, password, **extra_fields)
 
 
 class User(AbstractBaseUser, PermissionsMixin):
-    """
-    Custom user, authenticated by email. `role` + `school` together
-    determine what a user can see: platform_admin has no school (sees
-    everything); every other role is scoped to exactly one school.
-    """
+    """Custom user, authenticated by email. `role` determines what a user can see."""
 
     class Role(models.TextChoices):
-        PLATFORM_ADMIN = "platform_admin", "Platform admin"
         SCHOOL_ADMIN = "school_admin", "School admin"
         TEACHER = "teacher", "Teacher"
         STUDENT = "student", "Student"
@@ -47,14 +42,6 @@ class User(AbstractBaseUser, PermissionsMixin):
     first_name = models.CharField(max_length=150, blank=True)
     last_name = models.CharField(max_length=150, blank=True)
     role = models.CharField(max_length=20, choices=Role.choices)
-    school = models.ForeignKey(
-        "tenants.School",
-        on_delete=models.CASCADE,
-        related_name="users",
-        null=True,
-        blank=True,
-        help_text="Null only for platform_admin.",
-    )
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
     date_joined = models.DateTimeField(auto_now_add=True)
@@ -68,7 +55,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         return self.email
 
 
-class TeacherProfile(TenantScopedModel):
+class TeacherProfile(AuditModel):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="teacher_profile")
     phone = models.CharField(max_length=32, blank=True)
     hire_date = models.DateField(null=True, blank=True)
@@ -77,25 +64,18 @@ class TeacherProfile(TenantScopedModel):
         return self.user.email
 
 
-class StudentProfile(TenantScopedModel):
+class StudentProfile(AuditModel):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="student_profile")
-    admission_no = models.CharField(max_length=32)
+    admission_no = models.CharField(max_length=32, unique=True)
     date_of_birth = models.DateField(null=True, blank=True)
     gender = models.CharField(max_length=16, blank=True)
     enrollment_date = models.DateField(null=True, blank=True)
-
-    class Meta:
-        constraints = [
-            models.UniqueConstraint(
-                fields=["school", "admission_no"], name="unique_admission_no_per_school"
-            )
-        ]
 
     def __str__(self):
         return self.user.email
 
 
-class ParentProfile(TenantScopedModel):
+class ParentProfile(AuditModel):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="parent_profile")
     phone = models.CharField(max_length=32, blank=True)
     children = models.ManyToManyField(StudentProfile, related_name="parents", blank=True)

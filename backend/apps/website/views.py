@@ -1,13 +1,10 @@
-from django.shortcuts import get_object_or_404
 from rest_framework import permissions, status
-from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.viewsets import ModelViewSet
 
 from apps.core.notifications import notify_contact_message
-from apps.core.permissions import IsSchoolAdminOrPlatformAdmin
-from apps.core.viewsets import TenantScopedModelViewSet
-from apps.tenants.models import School
+from apps.core.permissions import IsSchoolAdmin
 
 from .models import Announcement, ContactMessage, HeroSlide, MediaItem, Page, SiteSettings, StaffMember
 from .serializers import (
@@ -22,29 +19,17 @@ from .serializers import (
 )
 
 
-def _resolve_school(request):
-    user = request.user
-    if user.role == user.Role.PLATFORM_ADMIN:
-        school_id = request.query_params.get("school") or request.data.get("school")
-        if not school_id:
-            raise ValidationError({"school": "Required for the platform admin."})
-        return get_object_or_404(School, pk=school_id)
-    return user.school
-
-
 class SiteSettingsView(APIView):
-    """GET/PATCH /website/settings/ — one row per school, created on first access."""
+    """GET/PATCH /website/settings/ — the single site-settings row for this school."""
 
-    permission_classes = [IsSchoolAdminOrPlatformAdmin]
+    permission_classes = [IsSchoolAdmin]
 
     def get(self, request):
-        school = _resolve_school(request)
-        settings_obj, _ = SiteSettings.objects.get_or_create(school=school)
+        settings_obj = SiteSettings.get_solo()
         return Response(SiteSettingsSerializer(settings_obj, context={"request": request}).data)
 
     def patch(self, request):
-        school = _resolve_school(request)
-        settings_obj, _ = SiteSettings.objects.get_or_create(school=school)
+        settings_obj = SiteSettings.get_solo()
         serializer = SiteSettingsSerializer(
             settings_obj, data=request.data, partial=True, context={"request": request}
         )
@@ -53,162 +38,151 @@ class SiteSettingsView(APIView):
         return Response(serializer.data)
 
 
-class PageViewSet(TenantScopedModelViewSet):
+class PageViewSet(ModelViewSet):
     queryset = Page.objects.all()
     serializer_class = PageSerializer
-    permission_classes = [IsSchoolAdminOrPlatformAdmin]
+    permission_classes = [IsSchoolAdmin]
 
 
-class AnnouncementViewSet(TenantScopedModelViewSet):
+class AnnouncementViewSet(ModelViewSet):
     queryset = Announcement.objects.all()
     serializer_class = AnnouncementSerializer
-    permission_classes = [IsSchoolAdminOrPlatformAdmin]
+    permission_classes = [IsSchoolAdmin]
 
 
-class MediaItemViewSet(TenantScopedModelViewSet):
+class MediaItemViewSet(ModelViewSet):
     queryset = MediaItem.objects.all()
     serializer_class = MediaItemSerializer
-    permission_classes = [IsSchoolAdminOrPlatformAdmin]
+    permission_classes = [IsSchoolAdmin]
 
 
-class HeroSlideViewSet(TenantScopedModelViewSet):
+class HeroSlideViewSet(ModelViewSet):
     queryset = HeroSlide.objects.all()
     serializer_class = HeroSlideSerializer
-    permission_classes = [IsSchoolAdminOrPlatformAdmin]
+    permission_classes = [IsSchoolAdmin]
 
 
-class StaffMemberViewSet(TenantScopedModelViewSet):
+class StaffMemberViewSet(ModelViewSet):
     queryset = StaffMember.objects.all()
     serializer_class = StaffMemberSerializer
-    permission_classes = [IsSchoolAdminOrPlatformAdmin]
+    permission_classes = [IsSchoolAdmin]
 
 
-class ContactMessageViewSet(TenantScopedModelViewSet):
+class ContactMessageViewSet(ModelViewSet):
     """Read-only admin inbox — messages only ever arrive via PublicContactSubmitView."""
 
     queryset = ContactMessage.objects.all()
     serializer_class = ContactMessageSerializer
-    permission_classes = [IsSchoolAdminOrPlatformAdmin]
+    permission_classes = [IsSchoolAdmin]
     http_method_names = ["get", "delete", "head", "options"]
 
 
-# --- Public, unauthenticated, resolved by subdomain ---
-
-
-def _get_public_school(school_slug):
-    return get_object_or_404(School, subdomain=school_slug, is_active=True)
+# --- Public, unauthenticated — there's exactly one school/site now ---
 
 
 class PublicSiteView(APIView):
-    """GET /public/{school_slug}/site/ — school identity + site settings, no auth."""
+    """GET /public/site/ — school identity + site settings, no auth."""
 
     permission_classes = [permissions.AllowAny]
 
-    def get(self, request, school_slug):
-        school = _get_public_school(school_slug)
-        settings_obj = SiteSettings.objects.filter(school=school).first()
-        logo_url = request.build_absolute_uri(school.logo.url) if school.logo else None
+    def get(self, request):
+        settings_obj = SiteSettings.get_solo()
+        logo_url = request.build_absolute_uri(settings_obj.logo.url) if settings_obj.logo else None
         return Response(
             {
-                "name": school.name,
-                "subdomain": school.subdomain,
+                "name": settings_obj.name,
                 "logo": logo_url,
-                "theme_primary_color": school.theme_primary_color,
-                "theme_secondary_color": school.theme_secondary_color,
-                "tagline": settings_obj.tagline if settings_obj else "",
+                "theme_primary_color": settings_obj.theme_primary_color,
+                "theme_secondary_color": settings_obj.theme_secondary_color,
+                "tagline": settings_obj.tagline,
                 "banner_image": (
                     request.build_absolute_uri(settings_obj.banner_image.url)
-                    if settings_obj and settings_obj.banner_image
+                    if settings_obj.banner_image
                     else None
                 ),
-                "contact_email": settings_obj.contact_email if settings_obj else "",
-                "contact_phone": settings_obj.contact_phone if settings_obj else "",
-                "address": settings_obj.address if settings_obj else "",
-                "social_links": settings_obj.social_links if settings_obj else {},
+                "contact_email": settings_obj.contact_email,
+                "contact_phone": settings_obj.contact_phone,
+                "address": settings_obj.address,
+                "social_links": settings_obj.social_links,
             }
         )
 
 
 class PublicPagesView(APIView):
-    """GET /public/{school_slug}/pages/ — published pages, for building nav."""
+    """GET /public/pages/ — published pages, for building nav."""
 
     permission_classes = [permissions.AllowAny]
 
-    def get(self, request, school_slug):
-        school = _get_public_school(school_slug)
-        pages = Page.objects.filter(school=school, is_published=True)
+    def get(self, request):
+        pages = Page.objects.filter(is_published=True)
         return Response(PageSerializer(pages, many=True, context={"request": request}).data)
 
 
 class PublicPageDetailView(APIView):
-    """GET /public/{school_slug}/pages/{slug}/ — one published page's content."""
+    """GET /public/pages/{slug}/ — one published page's content."""
 
     permission_classes = [permissions.AllowAny]
 
-    def get(self, request, school_slug, slug):
-        school = _get_public_school(school_slug)
-        page = get_object_or_404(Page, school=school, slug=slug, is_published=True)
+    def get(self, request, slug):
+        from django.shortcuts import get_object_or_404
+
+        page = get_object_or_404(Page, slug=slug, is_published=True)
         return Response(PageSerializer(page, context={"request": request}).data)
 
 
 class PublicAnnouncementsView(APIView):
-    """GET /public/{school_slug}/announcements/ — published announcements, newest first."""
+    """GET /public/announcements/ — published announcements, newest first."""
 
     permission_classes = [permissions.AllowAny]
 
-    def get(self, request, school_slug):
-        school = _get_public_school(school_slug)
-        announcements = Announcement.objects.filter(school=school, is_published=True)
+    def get(self, request):
+        announcements = Announcement.objects.filter(is_published=True)
         return Response(AnnouncementSerializer(announcements, many=True, context={"request": request}).data)
 
 
 class PublicMediaView(APIView):
-    """GET /public/{school_slug}/media/ — the school's published photo gallery."""
+    """GET /public/media/ — the school's published photo gallery."""
 
     permission_classes = [permissions.AllowAny]
 
-    def get(self, request, school_slug):
-        school = _get_public_school(school_slug)
-        media = MediaItem.objects.filter(school=school, is_published=True)
+    def get(self, request):
+        media = MediaItem.objects.filter(is_published=True)
         return Response(MediaItemSerializer(media, many=True, context={"request": request}).data)
 
 
 class PublicHeroSlidesView(APIView):
-    """GET /public/{school_slug}/hero-slides/ — published hero slides, in order."""
+    """GET /public/hero-slides/ — published hero slides, in order."""
 
     permission_classes = [permissions.AllowAny]
 
-    def get(self, request, school_slug):
-        school = _get_public_school(school_slug)
-        slides = HeroSlide.objects.filter(school=school, is_published=True)
+    def get(self, request):
+        slides = HeroSlide.objects.filter(is_published=True)
         return Response(HeroSlideSerializer(slides, many=True, context={"request": request}).data)
 
 
 class PublicStaffView(APIView):
-    """GET /public/{school_slug}/staff/ — published staff directory, in order."""
+    """GET /public/staff/ — published staff directory, in order."""
 
     permission_classes = [permissions.AllowAny]
 
-    def get(self, request, school_slug):
-        school = _get_public_school(school_slug)
-        staff = StaffMember.objects.filter(school=school, is_published=True)
+    def get(self, request):
+        staff = StaffMember.objects.filter(is_published=True)
         return Response(StaffMemberSerializer(staff, many=True, context={"request": request}).data)
 
 
 class PublicContactSubmitView(APIView):
     """
-    POST /public/{school_slug}/contact/ — a website visitor's contact form
-    submission. Saved (so the school has a real inbox, not just an email
-    that might get lost) and emailed to the school's contact address,
-    best-effort — a mail failure never turns into a failed submission.
+    POST /public/contact/ — a website visitor's contact form submission.
+    Saved (so the school has a real inbox, not just an email that might
+    get lost) and emailed to the school's contact address, best-effort —
+    a mail failure never turns into a failed submission.
     """
 
     permission_classes = [permissions.AllowAny]
 
-    def post(self, request, school_slug):
-        school = _get_public_school(school_slug)
+    def post(self, request):
         serializer = ContactSubmitSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        message = ContactMessage.objects.create(school=school, **serializer.validated_data)
+        message = ContactMessage.objects.create(**serializer.validated_data)
         notify_contact_message(message)
         return Response(status=status.HTTP_204_NO_CONTENT)

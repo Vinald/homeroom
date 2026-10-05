@@ -7,20 +7,20 @@ from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
+from rest_framework.viewsets import ModelViewSet
 
 from apps.academics.models import Enrollment, Section
 from apps.academics.services import teacher_section_ids
 from apps.accounts.models import StudentProfile
 from apps.accounts.utils import is_parent_of
 from apps.core.notifications import notify_absence
-from apps.core.viewsets import TenantScopedModelViewSet
 
 from .models import AttendanceRecord
 from .permissions import AttendancePermission
 from .serializers import AttendanceRecordSerializer, BulkAttendanceSerializer
 
 
-class AttendanceViewSet(TenantScopedModelViewSet):
+class AttendanceViewSet(ModelViewSet):
     queryset = AttendanceRecord.objects.select_related("student__user", "section")
     serializer_class = AttendanceRecordSerializer
     permission_classes = [AttendancePermission]
@@ -49,8 +49,7 @@ class AttendanceViewSet(TenantScopedModelViewSet):
         section = serializer.validated_data["section"]
         if user.role == user.Role.TEACHER and section.id not in teacher_section_ids(user):
             raise PermissionDenied("You are not assigned to this section.")
-        school_id = section.school_id if user.role == user.Role.PLATFORM_ADMIN else user.school_id
-        record = serializer.save(school_id=school_id, marked_by=user)
+        record = serializer.save(marked_by=user)
         notify_absence(record)
 
     @action(detail=False, methods=["post"])
@@ -66,8 +65,6 @@ class AttendanceViewSet(TenantScopedModelViewSet):
         records = serializer.validated_data["records"]
 
         user = request.user
-        if user.role != user.Role.PLATFORM_ADMIN and section.school_id != user.school_id:
-            raise PermissionDenied("That section is not in your school.")
         if user.role == user.Role.TEACHER and section.id not in teacher_section_ids(user):
             raise PermissionDenied("You are not assigned to this section.")
 
@@ -89,7 +86,6 @@ class AttendanceViewSet(TenantScopedModelViewSet):
                     student_id=entry["student"],
                     date=date,
                     defaults={
-                        "school_id": section.school_id,
                         "section": section,
                         "status": entry["status"],
                         "remarks": entry.get("remarks", ""),
@@ -117,8 +113,6 @@ class AttendanceViewSet(TenantScopedModelViewSet):
             raise PermissionDenied("You can only view your own attendance.")
         if user.role == user.Role.PARENT and not is_parent_of(user, student):
             raise PermissionDenied("You can only view your own child's attendance.")
-        if user.role != user.Role.PLATFORM_ADMIN and student.school_id != user.school_id:
-            raise PermissionDenied("That student is not in your school.")
 
         records = AttendanceRecord.objects.filter(student=student).order_by("-date")
         return Response(AttendanceRecordSerializer(records, many=True).data)
@@ -127,8 +121,6 @@ class AttendanceViewSet(TenantScopedModelViewSet):
         user = request.user
         if user.role in (user.Role.STUDENT, user.Role.PARENT):
             raise PermissionDenied("Not available to students or parents.")
-        if user.role != user.Role.PLATFORM_ADMIN and section.school_id != user.school_id:
-            raise PermissionDenied("That section is not in your school.")
         if user.role == user.Role.TEACHER and section.id not in teacher_section_ids(user):
             raise PermissionDenied("You are not assigned to this section.")
 

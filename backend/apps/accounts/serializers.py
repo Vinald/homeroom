@@ -5,10 +5,6 @@ from .utils import generate_temp_password, generate_unique_email
 
 
 class CurrentUserSerializer(serializers.ModelSerializer):
-    school_id = serializers.SerializerMethodField()
-    school_name = serializers.SerializerMethodField()
-    school_subdomain = serializers.SerializerMethodField()
-
     class Meta:
         model = User
         fields = [
@@ -17,19 +13,7 @@ class CurrentUserSerializer(serializers.ModelSerializer):
             "first_name",
             "last_name",
             "role",
-            "school_id",
-            "school_name",
-            "school_subdomain",
         ]
-
-    def get_school_id(self, obj):
-        return obj.school_id
-
-    def get_school_name(self, obj):
-        return obj.school.name if obj.school_id else None
-
-    def get_school_subdomain(self, obj):
-        return obj.school.subdomain if obj.school_id else None
 
 
 class _PersonSerializer(serializers.ModelSerializer):
@@ -65,20 +49,18 @@ class _PersonSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         user_data = validated_data.pop("user")
-        school = self.context["school"]
         first_name = user_data.get("first_name", "")
         last_name = user_data.get("last_name", "")
-        email = user_data.get("email") or generate_unique_email(first_name, last_name, school)
+        email = user_data.get("email") or generate_unique_email(first_name, last_name)
         password = generate_temp_password()
         user = User.objects.create_user(
             email=email,
             password=password,
             role=self.role,
-            school=school,
             first_name=first_name,
             last_name=last_name,
         )
-        profile = self.Meta.model.objects.create(user=user, school=school, **validated_data)
+        profile = self.Meta.model.objects.create(user=user, **validated_data)
         profile._temporary_password = password
         return profile
 
