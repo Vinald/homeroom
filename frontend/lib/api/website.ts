@@ -2,7 +2,10 @@ import { apiClient } from "../api-client";
 
 export interface SiteSettings {
   id: number;
-  school: number;
+  name: string;
+  logo: string | null;
+  theme_primary_color: string;
+  theme_secondary_color: string;
   tagline: string;
   banner_image: string | null;
   contact_email: string;
@@ -13,7 +16,6 @@ export interface SiteSettings {
 
 export interface Page {
   id: number;
-  school: number;
   slug: string;
   title: string;
   content: string;
@@ -23,7 +25,6 @@ export interface Page {
 
 export interface Announcement {
   id: number;
-  school: number;
   title: string;
   body: string;
   published_at: string | null;
@@ -32,7 +33,6 @@ export interface Announcement {
 
 export interface MediaItem {
   id: number;
-  school: number;
   image: string;
   caption: string;
   gallery_category: string;
@@ -41,7 +41,6 @@ export interface MediaItem {
 
 export interface HeroSlide {
   id: number;
-  school: number;
   image: string;
   title: string;
   description: string;
@@ -51,7 +50,6 @@ export interface HeroSlide {
 
 export interface StaffMember {
   id: number;
-  school: number;
   name: string;
   title: string;
   photo: string | null;
@@ -61,7 +59,6 @@ export interface StaffMember {
 
 export interface ContactMessage {
   id: number;
-  school: number;
   name: string;
   email: string;
   subject: string;
@@ -71,7 +68,6 @@ export interface ContactMessage {
 
 export interface PublicSite {
   name: string;
-  subdomain: string;
   logo: string | null;
   theme_primary_color: string;
   theme_secondary_color: string;
@@ -93,6 +89,19 @@ export const updateSiteSettings = (data: Partial<SiteSettings>) =>
 export const updateSiteBannerImage = (banner_image: File) => {
   const formData = new FormData();
   formData.append("banner_image", banner_image);
+  return apiClient.request<SiteSettings>("/website/settings/", { method: "PATCH", body: formData });
+};
+
+export const updateSiteBranding = (data: {
+  logo?: File;
+  theme_primary_color?: string;
+  theme_secondary_color?: string;
+}) => {
+  const formData = new FormData();
+  if (data.logo) formData.append("logo", data.logo);
+  if (data.theme_primary_color !== undefined) formData.append("theme_primary_color", data.theme_primary_color);
+  if (data.theme_secondary_color !== undefined)
+    formData.append("theme_secondary_color", data.theme_secondary_color);
   return apiClient.request<SiteSettings>("/website/settings/", { method: "PATCH", body: formData });
 };
 
@@ -194,34 +203,32 @@ export const listContactMessages = () => apiClient.request<ContactMessage[]>("/w
 export const deleteContactMessage = (id: number) =>
   apiClient.request<void>(`/website/contact-messages/${id}/`, { method: "DELETE" });
 
-// --- Public (unauthenticated, resolved by school slug) ---
+// --- Public (unauthenticated) — there's exactly one school/site ---
 
-export const getPublicSite = (slug: string) =>
-  apiClient.request<PublicSite>(`/public/${slug}/site/`, { auth: false });
+export const getPublicSite = () => apiClient.request<PublicSite>("/public/site/", { auth: false });
 
-export const getPublicPages = (slug: string) =>
-  apiClient.request<Page[]>(`/public/${slug}/pages/`, { auth: false });
+export const getPublicPages = () => apiClient.request<Page[]>("/public/pages/", { auth: false });
 
-export const getPublicPage = (slug: string, pageSlug: string) =>
-  apiClient.request<Page>(`/public/${slug}/pages/${pageSlug}/`, { auth: false });
+export const getPublicPage = (pageSlug: string) =>
+  apiClient.request<Page>(`/public/pages/${pageSlug}/`, { auth: false });
 
-export const getPublicAnnouncements = (slug: string) =>
-  apiClient.request<Announcement[]>(`/public/${slug}/announcements/`, { auth: false });
+export const getPublicAnnouncements = () =>
+  apiClient.request<Announcement[]>("/public/announcements/", { auth: false });
 
-export const getPublicMedia = (slug: string) =>
-  apiClient.request<MediaItem[]>(`/public/${slug}/media/`, { auth: false });
+export const getPublicMedia = () => apiClient.request<MediaItem[]>("/public/media/", { auth: false });
 
-export const getPublicHeroSlides = (slug: string) =>
-  apiClient.request<HeroSlide[]>(`/public/${slug}/hero-slides/`, { auth: false });
+export const getPublicHeroSlides = () =>
+  apiClient.request<HeroSlide[]>("/public/hero-slides/", { auth: false });
 
-export const getPublicStaff = (slug: string) =>
-  apiClient.request<StaffMember[]>(`/public/${slug}/staff/`, { auth: false });
+export const getPublicStaff = () => apiClient.request<StaffMember[]>("/public/staff/", { auth: false });
 
-export const submitContactMessage = (
-  slug: string,
-  data: { name: string; email: string; subject?: string; message: string }
-) =>
-  apiClient.request<void>(`/public/${slug}/contact/`, {
+export const submitContactMessage = (data: {
+  name: string;
+  email: string;
+  subject?: string;
+  message: string;
+}) =>
+  apiClient.request<void>("/public/contact/", {
     method: "POST",
     body: JSON.stringify(data),
     auth: false,

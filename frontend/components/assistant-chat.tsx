@@ -48,8 +48,7 @@ export function AssistantChat() {
             {messages.length === 0 && (
               <p className="text-sm text-muted-foreground">
                 Ask about attendance or fee collection — e.g. &ldquo;which sections have
-                attendance below 80%?&rdquo; or &ldquo;who has outstanding fees?&rdquo; — or say
-                &ldquo;create a school&rdquo; to add a new one.
+                attendance below 80%?&rdquo; or &ldquo;who has outstanding fees?&rdquo;
               </p>
             )}
             {messages.map((message, i) => (
