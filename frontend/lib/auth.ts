@@ -1,6 +1,6 @@
 import { apiClient, clearTokens, getRefreshToken, setTokens } from "./api-client";
 
-export type Role = "platform_admin" | "school_admin" | "teacher" | "student" | "parent";
+export type Role = "school_admin" | "teacher" | "student" | "parent";
 
 export interface CurrentUser {
   id: number;
@@ -8,9 +8,6 @@ export interface CurrentUser {
   first_name: string;
   last_name: string;
   role: Role;
-  school_id: number | null;
-  school_name: string | null;
-  school_subdomain: string | null;
 }
 
 export async function login(email: string, password: string) {
@@ -36,7 +33,6 @@ export function getCurrentUser() {
 }
 
 export const roleDashboardPath: Record<Role, string> = {
-  platform_admin: "/platform-admin",
   school_admin: "/school-admin",
   teacher: "/teacher",
   student: "/student",

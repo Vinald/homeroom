@@ -2,11 +2,9 @@ import Link from "next/link";
 import type { Page, PublicSite } from "@/lib/api/website";
 
 export function SiteFooter({
-  slug,
   site,
   pages,
 }: {
-  slug: string;
   site: PublicSite | undefined;
   pages: Page[] | undefined;
 }) {
@@ -36,18 +34,18 @@ export function SiteFooter({
             Explore
           </h4>
           <nav className="flex flex-col gap-2 text-sm">
-            <Link href={`/site/${slug}`} className="transition-colors hover:text-white">
+            <Link href="/site" className="transition-colors hover:text-white">
               Home
             </Link>
             {pages?.map((p) => (
-              <Link key={p.slug} href={`/site/${slug}/${p.slug}`} className="transition-colors hover:text-white">
+              <Link key={p.slug} href={`/site/${p.slug}`} className="transition-colors hover:text-white">
                 {p.title}
               </Link>
             ))}
-            <Link href={`/site/${slug}/gallery`} className="transition-colors hover:text-white">
+            <Link href="/site/gallery" className="transition-colors hover:text-white">
               Gallery
             </Link>
-            <Link href={`/site/${slug}/contact`} className="transition-colors hover:text-white">
+            <Link href="/site/contact" className="transition-colors hover:text-white">
               Contact
             </Link>
           </nav>

@@ -12,10 +12,6 @@ import { useCurrentUser } from "@/lib/hooks";
 import { getAccessToken } from "@/lib/api-client";
 
 const NAV_LINKS: Record<string, { href: string; label: string }[]> = {
-  platform_admin: [
-    { href: "/platform-admin", label: "Schools" },
-    { href: "/platform-admin/assistant", label: "Ask AI" },
-  ],
   school_admin: [
     { href: "/school-admin", label: "Overview" },
     { href: "/school-admin/students", label: "Students" },
@@ -27,7 +23,6 @@ const NAV_LINKS: Record<string, { href: string; label: string }[]> = {
     { href: "/school-admin/exams", label: "Exams" },
     { href: "/school-admin/fees", label: "Fees" },
     { href: "/school-admin/website", label: "Website" },
-    { href: "/school-admin/billing", label: "Billing" },
     { href: "/school-admin/assistant", label: "Ask AI" },
   ],
   teacher: [
@@ -74,10 +69,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <header className="flex items-center justify-between border-b px-6 py-4">
         <div data-tour="user-info">
           <p className="font-medium">{user.email}</p>
-          <p className="text-sm text-muted-foreground">
-            {user.role.replace("_", " ")}
-            {user.school_name ? ` · ${user.school_name}` : ""}
-          </p>
+          <p className="text-sm text-muted-foreground">{user.role.replace("_", " ")}</p>
         </div>
         <div className="flex items-center gap-3">
           <Button variant="outline" size="icon" aria-label="Replay tour" onClick={startTour}>

@@ -3,16 +3,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getPublicAnnouncements } from "@/lib/api/website";
-import { useCurrentUser } from "@/lib/hooks";
 
 export default function ParentAnnouncementsPage() {
-  const { data: user } = useCurrentUser();
-  const slug = user?.school_subdomain ?? null;
-
   const { data: announcements, isLoading, isError } = useQuery({
-    queryKey: ["school-announcements", slug],
-    queryFn: () => getPublicAnnouncements(slug as string),
-    enabled: !!slug,
+    queryKey: ["school-announcements"],
+    queryFn: () => getPublicAnnouncements(),
   });
 
   return (

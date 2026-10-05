@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Mail, Phone } from "lucide-react";
 import type { PublicSite } from "@/lib/api/website";
 
-export function SiteTopBar({ slug, site }: { slug: string; site: PublicSite | undefined }) {
+export function SiteTopBar({ site }: { site: PublicSite | undefined }) {
   if (!site || (!site.contact_phone && !site.contact_email)) return null;
 
   const accent = site.theme_primary_color || "var(--primary)";
@@ -31,7 +31,7 @@ export function SiteTopBar({ slug, site }: { slug: string; site: PublicSite | un
           )}
         </div>
         <Link
-          href={`/site/${slug}/contact`}
+          href="/site/contact"
           className="rounded-sm bg-white/15 px-3 py-1 font-semibold uppercase tracking-wider text-white hover:bg-white/25"
         >
           Contact us

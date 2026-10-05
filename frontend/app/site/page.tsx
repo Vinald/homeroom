@@ -1,6 +1,5 @@
 "use client";
 
-import { use } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { HeroSlider } from "@/components/hero-slider";
 import { SiteTopBar } from "@/components/site-topbar";
@@ -14,30 +13,29 @@ import {
   getPublicStaff,
 } from "@/lib/api/website";
 
-export default function SchoolSiteHomePage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = use(params);
+export default function SchoolSiteHomePage() {
   const { data: site, isLoading, isError } = useQuery({
-    queryKey: ["public-site", slug],
-    queryFn: () => getPublicSite(slug),
+    queryKey: ["public-site"],
+    queryFn: () => getPublicSite(),
   });
   const { data: pages } = useQuery({
-    queryKey: ["public-pages", slug],
-    queryFn: () => getPublicPages(slug),
+    queryKey: ["public-pages"],
+    queryFn: () => getPublicPages(),
     enabled: !!site,
   });
   const { data: announcements } = useQuery({
-    queryKey: ["public-announcements", slug],
-    queryFn: () => getPublicAnnouncements(slug),
+    queryKey: ["public-announcements"],
+    queryFn: () => getPublicAnnouncements(),
     enabled: !!site,
   });
   const { data: heroSlides } = useQuery({
-    queryKey: ["public-hero-slides", slug],
-    queryFn: () => getPublicHeroSlides(slug),
+    queryKey: ["public-hero-slides"],
+    queryFn: () => getPublicHeroSlides(),
     enabled: !!site,
   });
   const { data: staff } = useQuery({
-    queryKey: ["public-staff", slug],
-    queryFn: () => getPublicStaff(slug),
+    queryKey: ["public-staff"],
+    queryFn: () => getPublicStaff(),
     enabled: !!site,
   });
 
@@ -50,8 +48,8 @@ export default function SchoolSiteHomePage({ params }: { params: Promise<{ slug:
 
   return (
     <div className="min-h-screen bg-background">
-      <SiteTopBar slug={slug} site={site} />
-      <SiteHeader slug={slug} site={site} pages={pages} />
+      <SiteTopBar site={site} />
+      <SiteHeader site={site} pages={pages} />
 
       {heroSlides && heroSlides.length > 0 ? (
         <HeroSlider slides={heroSlides} />
@@ -136,7 +134,7 @@ export default function SchoolSiteHomePage({ params }: { params: Promise<{ slug:
         </section>
       )}
 
-      <SiteFooter slug={slug} site={site} pages={pages} />
+      <SiteFooter site={site} pages={pages} />
     </div>
   );
 }
