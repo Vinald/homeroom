@@ -34,19 +34,31 @@ FROM base AS prod
 COPY . .
 RUN uv sync --frozen
 
-# Build-time-only placeholder settings. collectstatic imports
-# config.settings.prod, which fails loudly (by design, see prod.py) if
-# DEBUG=False and either DJANGO_SECRET_KEY is left at its dev default or
-# DJANGO_ALLOWED_HOSTS is empty. These values exist only to get past that
-# check during the image build; every real deployment supplies its own
-# DJANGO_SECRET_KEY / DJANGO_ALLOWED_HOSTS at runtime (env file or `docker
-# run -e`), which overrides these build-time ENV defaults.
-ENV DJANGO_SECRET_KEY=build-time-placeholder-not-for-production \
-    DJANGO_ALLOWED_HOSTS=localhost \
-    DJANGO_SETTINGS_MODULE=config.settings.prod
+ENV DJANGO_SETTINGS_MODULE=config.settings.prod
 
-RUN python manage.py collectstatic --noinput
+# collectstatic imports config.settings.prod, which refuses to load (by
+# design, see prod.py) without a real secret key, allowed hosts, and
+# database password. The placeholders below are set for this one command
+# only, so they never end up in the image's runtime environment: a
+# deployment that forgets to set them fails at startup instead of silently
+# running with a known value.
+RUN DJANGO_SECRET_KEY=build-time-placeholder \
+    DJANGO_ALLOWED_HOSTS=localhost \
+    POSTGRES_PASSWORD=build-time-placeholder \
+    python manage.py collectstatic --noinput
+
+# Run as an unprivileged user. /app/media is created (and owned by that
+# user) here so the named volume docker-compose.prod.yml mounts over it
+# inherits writable ownership on first use.
+RUN useradd --system --uid 1001 --no-create-home homeroom \
+    && mkdir -p /app/media \
+    && chown -R homeroom /app/media
+USER homeroom
+
+# gunicorn reads its worker count from WEB_CONCURRENCY; override it per
+# deployment (roughly 2 x CPU cores + 1).
+ENV WEB_CONCURRENCY=3
 
 EXPOSE 8000
 
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000"]
+CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--access-logfile", "-"]

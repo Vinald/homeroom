@@ -1,4 +1,7 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+// Production images are built without NEXT_PUBLIC_API_URL, so they call the
+// API on their own origin (the reverse proxy routes /api to the backend) and
+// work on any client's domain. Local dev sets it to the backend's own port.
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "/api/v1";
 
 class ApiError extends Error {
   status: number;

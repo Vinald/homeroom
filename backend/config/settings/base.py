@@ -107,6 +107,12 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": (
         "rest_framework.permissions.IsAuthenticated",
     ),
+    # Rates for views that opt in with ScopedRateThrottle (login, the public
+    # contact form). Keyed by client IP for anonymous requests.
+    "DEFAULT_THROTTLE_RATES": {
+        "login": env("THROTTLE_LOGIN_RATE", default="10/minute"),
+        "contact": env("THROTTLE_CONTACT_RATE", default="5/hour"),
+    },
 }
 
 CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=["http://localhost:3000"])

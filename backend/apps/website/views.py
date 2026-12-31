@@ -1,5 +1,6 @@
 from rest_framework import permissions, status
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet
 
@@ -179,6 +180,10 @@ class PublicContactSubmitView(APIView):
     """
 
     permission_classes = [permissions.AllowAny]
+    # Per-IP limit so an unauthenticated form can't be used to flood the
+    # school's inbox.
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "contact"
 
     def post(self, request):
         serializer = ContactSubmitSerializer(data=request.data)

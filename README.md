@@ -37,8 +37,9 @@ architecture, build history, known limitations, and open questions.
   Recharts
 - **Auth:** JWT (access + refresh) with four roles: school admin, teacher, student, parent
 - **Dev environment:** Docker Compose (Postgres + Django + Next.js)
-- **Production:** gunicorn + Next.js standalone server, published to GHCR on every merge to `main`
-  (`ghcr.io/vinald/homeroom-backend`, `ghcr.io/vinald/homeroom-frontend`)
+- **Production:** gunicorn + Next.js standalone server behind Caddy (automatic HTTPS), published
+  to GHCR on every merge to `main` (`ghcr.io/vinald/homeroom-backend`,
+  `ghcr.io/vinald/homeroom-frontend`)
 - **CI:** GitHub Actions runs the backend tests, a migrations check, and frontend lint and build
 
 ## Running it locally
@@ -73,9 +74,20 @@ docker compose exec backend python manage.py test
 
 ## Deploying
 
-For a real deployment, see [Self-Hosting](https://github.com/Vinald/homeroom/wiki/Self-Hosting).
-It covers `docker-compose.prod.yml`, pulling versioned GHCR images, and the one-time
-`setup_school` command that creates the school and its first admin.
+A deployment needs only `docker-compose.prod.yml`, a `.env` next to it (from
+`prod.env.example`: the school's domain and image version), and `backend/.env`. Caddy is the only
+service exposed: it gets a Let's Encrypt certificate for the domain and serves the app, the API
+(`/api`), Django admin, and uploaded images from one origin, so the same images work for every
+school.
+
+```bash
+docker compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml exec backend python manage.py migrate
+docker compose -f docker-compose.prod.yml exec backend python manage.py setup_school
+```
+
+See [Self-Hosting](https://github.com/Vinald/homeroom/wiki/Self-Hosting) for the full guide,
+including environment variables, updates, and backups.
 
 ## Project structure
 
@@ -88,7 +100,8 @@ homeroom/
 ├── frontend/                # Next.js app: role dashboards + the school's public site
 ├── .github/workflows/       # CI: tests, then build and push images to GHCR
 ├── docker-compose.yml       # local dev
-├── docker-compose.prod.yml  # self-hosted production deployment
+├── docker-compose.prod.yml  # self-hosted production deployment (with Caddy)
+├── prod.env.example         # compose settings for a deployment: domain, version
 └── LICENSE                  # proprietary, all rights reserved
 ```
 
