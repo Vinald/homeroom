@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet
 
-from apps.core.permissions import SchoolStaffReadOnlyOrAdminWrite
+from apps.core.permissions import IsSchoolAdmin, SchoolStaffReadOnlyOrAdminWrite
 
 from .models import AcademicYear, ClassSubjectTeacher, Enrollment, SchoolClass, Section, Subject
 from .serializers import (
@@ -31,6 +31,7 @@ class AcademicYearViewSet(ModelViewSet):
     """
     queryset = AcademicYear.objects.all()
     serializer_class = AcademicYearSerializer
+    permission_classes = [IsSchoolAdmin]
 
 
 class SchoolClassViewSet(ModelViewSet):
@@ -45,6 +46,7 @@ class SchoolClassViewSet(ModelViewSet):
     """
     queryset = SchoolClass.objects.all()
     serializer_class = SchoolClassSerializer
+    permission_classes = [IsSchoolAdmin]
 
     @action(detail=True, methods=["get", "post"])
     def sections(self, request, pk=None):
@@ -83,6 +85,7 @@ class SectionViewSet(ModelViewSet):
     """
     queryset = Section.objects.all()
     serializer_class = SectionSerializer
+    permission_classes = [IsSchoolAdmin]
 
     @action(detail=True, methods=["post"], url_path="assign-teacher")
     def assign_teacher(self, request, pk=None):
@@ -134,6 +137,7 @@ class EnrollmentViewSet(ModelViewSet):
     """
     queryset = Enrollment.objects.all()
     serializer_class = EnrollmentSerializer
+    permission_classes = [IsSchoolAdmin]
 
 
 class ClassSubjectTeacherViewSet(ModelViewSet):
@@ -148,6 +152,7 @@ class ClassSubjectTeacherViewSet(ModelViewSet):
     """
     queryset = ClassSubjectTeacher.objects.all()
     serializer_class = ClassSubjectTeacherSerializer
+    permission_classes = [IsSchoolAdmin]
 
 
 class MySectionsView(APIView):
