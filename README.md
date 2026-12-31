@@ -26,6 +26,8 @@ architecture, build history, known limitations, and open questions.
   inbox.
 - **Ask AI:** a small rule-based assistant that answers attendance and fee questions from the
   school's own data. It is deterministic and read-only, with no external AI service.
+- **Accounts:** email sign-in with JWT, rate-limited login, and self-service password reset by
+  email (one-time links, expire after 24 hours, sign the user out everywhere).
 - **Notifications:** absence and fee-due emails. With no SMTP configured, mail is printed to the
   backend logs.
 - Light and dark mode, plus a guided product tour for first-time users.
