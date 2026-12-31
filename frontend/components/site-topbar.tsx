@@ -32,7 +32,7 @@ export function SiteTopBar({ site }: { site: PublicSite | undefined }) {
         </div>
         <Link
           href="/site/contact"
-          className="rounded-sm bg-white/15 px-3 py-1 font-semibold uppercase tracking-wider text-white hover:bg-white/25"
+          className="hidden rounded-sm bg-white/15 px-3 py-1 font-semibold uppercase tracking-wider text-white hover:bg-white/25 sm:inline-block"
         >
           Contact us
         </Link>
