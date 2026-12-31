@@ -2,17 +2,16 @@ services:
   db:
     image: postgres:17-alpine
     restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB:-school_mgmt}
-      POSTGRES_USER: ${POSTGRES_USER:-school_mgmt}
-      # No weak default here on purpose: a production deployment must set a real
-      # password in its .env, not silently fall back to a known value.
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your .env before running this in production}
+    # POSTGRES_DB / POSTGRES_USER / POSTGRES_PASSWORD come from the same
+    # backend/.env the backend uses, so the two can't drift apart. The
+    # postgres image refuses to start if POSTGRES_PASSWORD is unset.
+    env_file:
+      - ./backend/.env
     volumes:
       - postgres_data:/var/lib/postgresql/data
     # Not exposed to the host: only the backend container talks to Postgres.
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-school_mgmt}"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -22,8 +21,10 @@ services:
     restart: unless-stopped
     env_file:
       - ./backend/.env
-    ports:
-      - "8000:8000"
+    volumes:
+      # Uploaded images (logo, hero slides, gallery, staff photos). Shared
+      # read-only with caddy, which serves them at /media/.
+      - media:/app/media
     depends_on:
       db:
         condition: service_healthy
@@ -31,12 +32,54 @@ services:
   frontend:
     image: ghcr.io/vinald/homeroom-frontend:${HOMEROOM_VERSION:-latest}
     restart: unless-stopped
-    env_file:
-      - ./frontend/.env
-    ports:
-      - "3000:3000"
     depends_on:
       - backend
 
+  # The only service exposed to the host. Terminates TLS (automatic HTTPS
+  # via Let's Encrypt for a real domain) and puts the API and the frontend
+  # on one origin, so the frontend image calls a relative /api/v1 and works
+  # for any client's domain without a rebuild.
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    volumes:
+      - media:/srv/media:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+      - frontend
+
+configs:
+  caddyfile:
+    content: |
+      ${HOMEROOM_DOMAIN:?Set HOMEROOM_DOMAIN in .env next to this file (see prod.env.example)} {
+        encode zstd gzip
+
+        @backend path /api/* /admin /admin/* /static/*
+        handle @backend {
+          reverse_proxy backend:8000
+        }
+
+        handle /media/* {
+          root * /srv
+          file_server
+        }
+
+        handle {
+          reverse_proxy frontend:3000
+        }
+      }
+
 volumes:
   postgres_data:
+  media:
+  caddy_data:
+  caddy_config:

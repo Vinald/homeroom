@@ -7,6 +7,7 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -18,6 +19,10 @@ from .serializers import CurrentUserSerializer, StudentSerializer, TeacherSerial
 
 class LoginView(TokenObtainPairView):
     """POST /api/v1/auth/login/: returns {access, refresh} on valid email/password."""
+
+    # Per-IP limit on login attempts, against password guessing.
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "login"
 
 
 class LogoutView(APIView):
