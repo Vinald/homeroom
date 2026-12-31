@@ -20,6 +20,7 @@ from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, Ou
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.core.notifications import notify_password_reset
+from apps.core.permissions import IsSchoolAdmin
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .models import ParentProfile, StudentProfile, TeacherProfile, User
@@ -143,6 +144,7 @@ class MyChildrenView(APIView):
 class StudentViewSet(ModelViewSet):
     queryset = StudentProfile.objects.select_related("user").all()
     serializer_class = StudentSerializer
+    permission_classes = [IsSchoolAdmin]
 
     @action(detail=False, methods=["post"], url_path="import")
     def import_csv(self, request):
@@ -182,3 +184,4 @@ class StudentViewSet(ModelViewSet):
 class TeacherViewSet(ModelViewSet):
     queryset = TeacherProfile.objects.select_related("user").all()
     serializer_class = TeacherSerializer
+    permission_classes = [IsSchoolAdmin]

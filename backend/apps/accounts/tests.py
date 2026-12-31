@@ -3,12 +3,13 @@ from urllib.parse import parse_qsl, urlsplit
 
 from django.core import mail
 from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
 from django.urls import reverse
 from rest_framework.test import APITestCase
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from .models import User
+from .models import ParentProfile, StudentProfile, User
 
 
 class LoginThrottleTests(APITestCase):
@@ -100,3 +101,78 @@ class PasswordResetTests(APITestCase):
         for _ in range(5):
             self.assertEqual(self._request("nobody@example.com").status_code, 204)
         self.assertEqual(self._request("nobody@example.com").status_code, 429)
+
+
+class PeopleManagementTests(APITestCase):
+    def setUp(self):
+        self.admin = User.objects.create_user(email="admin@test.local", password="x", role=User.Role.SCHOOL_ADMIN)
+        self.client.force_authenticate(user=self.admin)
+
+    @override_settings(SCHOOL_DOMAIN="aquila.local")
+    def test_admin_creates_student_with_generated_email_and_temporary_password(self):
+        res = self.client.post(reverse("student-list"), {"first_name": "Amara", "last_name": "Nakato", "admission_no": "A-1"})
+        self.assertEqual(res.status_code, 201)
+        self.assertEqual(res.data["email"], "amara.nakato@aquila.local")
+        user = User.objects.get(email="amara.nakato@aquila.local")
+        self.assertEqual(user.role, User.Role.STUDENT)
+        self.assertTrue(user.check_password(res.data["temporary_password"]))
+
+    def test_admin_creates_teacher(self):
+        res = self.client.post(reverse("teacher-list"), {"email": "t@test.local", "first_name": "James", "phone": "0700"})
+        self.assertEqual(res.status_code, 201)
+        self.assertEqual(User.objects.get(email="t@test.local").role, User.Role.TEACHER)
+
+    def test_duplicate_email_is_rejected(self):
+        res = self.client.post(reverse("teacher-list"), {"email": "admin@test.local", "first_name": "Dup"})
+        self.assertEqual(res.status_code, 400)
+        self.assertIn("email", res.data)
+
+    def test_csv_import_reports_created_rows_and_errors(self):
+        csv_text = (
+            "email,first_name,last_name,admission_no,date_of_birth,gender\n"
+            "a@test.local,Amara,Nakato,A-1,2012-03-04,Female\n"
+            "b@test.local,Brian,Okello,A-1,,Male\n"  # duplicate admission number
+            "c@test.local,Grace,Atim,A-3,not-a-date,Female\n"
+        )
+        upload = SimpleUploadedFile("students.csv", csv_text.encode(), content_type="text/csv")
+        res = self.client.post(reverse("student-import-csv"), {"file": upload}, format="multipart")
+        self.assertEqual(res.status_code, 207)
+        self.assertEqual([r["email"] for r in res.data["created"]], ["a@test.local"])
+        self.assertEqual(sorted(e["row"] for e in res.data["errors"]), [3, 4])
+        self.assertEqual(StudentProfile.objects.count(), 1)
+
+    def test_csv_import_requires_a_file(self):
+        self.assertEqual(self.client.post(reverse("student-import-csv"), {}, format="multipart").status_code, 400)
+
+
+class ParentAndSessionTests(APITestCase):
+    def setUp(self):
+        self.parent = User.objects.create_user(email="p@test.local", password="secret-pass-1", role=User.Role.PARENT)
+        profile = ParentProfile.objects.create(user=self.parent)
+        mine = User.objects.create_user(email="mine@test.local", password="x", role=User.Role.STUDENT)
+        other = User.objects.create_user(email="other@test.local", password="x", role=User.Role.STUDENT)
+        self.child = StudentProfile.objects.create(user=mine, admission_no="C-1")
+        StudentProfile.objects.create(user=other, admission_no="C-2")
+        profile.children.add(self.child)
+
+    def test_parent_sees_only_their_children(self):
+        self.client.force_authenticate(user=self.parent)
+        res = self.client.get(reverse("parent-my-children"))
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual([c["id"] for c in res.data], [self.child.id])
+
+    def test_children_endpoint_is_parents_only(self):
+        self.client.force_authenticate(user=self.child.user)
+        self.assertEqual(self.client.get(reverse("parent-my-children")).status_code, 403)
+
+    def test_me_returns_the_current_user(self):
+        self.client.force_authenticate(user=self.parent)
+        res = self.client.get(reverse("auth-me"))
+        self.assertEqual((res.data["email"], res.data["role"]), ("p@test.local", "parent"))
+
+    def test_logout_revokes_the_refresh_token(self):
+        refresh = RefreshToken.for_user(self.parent)
+        self.client.force_authenticate(user=self.parent)
+        self.assertEqual(self.client.post(reverse("auth-logout"), {"refresh": str(refresh)}).status_code, 205)
+        self.client.force_authenticate(user=None)
+        self.assertEqual(self.client.post(reverse("auth-token-refresh"), {"refresh": str(refresh)}).status_code, 401)
