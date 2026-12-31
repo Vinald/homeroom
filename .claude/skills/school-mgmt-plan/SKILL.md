@@ -1,14 +1,15 @@
 ---
 name: school-mgmt-plan
-description: Ground work on this school management system repo in its architecture and known limitations (the GitHub wiki): stack, roles, tenancy pattern, and what's deliberately left out. Use before adding features or deciding what to build next.
+description: Ground work on this school management system repo in its architecture and known limitations (the GitHub wiki): stack, roles, access-control pattern, and what's deliberately left out. Use before adding features or deciding what to build next.
 ---
 
 # Homeroom: project context
 
-This repo builds Homeroom, a **multi-tenant SaaS** school management system (many schools as
-customers, data isolated per school), each with a public-facing school website included,
-solo-built at a casual pace. The full 8-phase roadmap is built and verified end-to-end; this is a
-finished, working product, not a work-in-progress. The detailed reference (role-by-role guides,
+This repo builds Homeroom, a **self-hosted, single-school** school management system: one school
+per deployment, with its own database and its own public website built in. Schools license it and
+run their own instance from versioned GHCR images (`docker-compose.prod.yml`); it is not a shared
+multi-tenant SaaS. Multi-tenancy, Stripe billing, and the platform admin role were removed on
+purpose. Solo-built at a casual pace; the core product is built and working. The detailed reference (role-by-role guides,
 architecture, build log, known limitations) lives on the
 [GitHub wiki](https://github.com/Vinald/homeroom/wiki); read it before starting new
 work. The wiki is its own separate git repo; see the `run` skill's "Documentation practice" section
@@ -17,9 +18,10 @@ for how to clone and edit it.
 ## Quick reference
 
 - **Stack:** Django + Django REST Framework + PostgreSQL (backend), Next.js (TypeScript, App Router) + Tailwind + shadcn/ui + TanStack Query (frontend). Dev environment is Docker Compose from the start.
-- **Roles:** Platform admin, School admin, Teacher, Student, Parent; all five are fully built (parent portal is not deferred; it shipped in the last phase).
-- **Tenancy:** every school-scoped table carries a `school_id`; access control must enforce role permissions AND tenant isolation, centrally (`core.TenantScopedModel` + `TenantScopedModelViewSet`), not per-view, not just in the UI.
-- **Areas built:** tenancy/auth foundations, people & academic structure, attendance, grades/report cards, fees/payments, a per-school public website (branding, hero slider, staff directory, gallery, pages, announcements, contact form), tenant onboarding & Stripe platform billing, admin dashboards, email notifications, parent portal, and PDF/CSV data export.
+- **Roles:** School admin, Teacher, Student, Parent (`accounts.User.Role`). There is no platform admin.
+- **Access control:** there is no tenant scoping; everything belongs to the one school. Role checks live in DRF permission classes (`core.permissions`, plus per-app ones like `assessments.permissions.GradePermission`), and row scoping for students and parents happens in each view's `get_queryset` (students see only their own records, parents only their children's). Enforce both on the backend, never just in the UI.
+- **School identity:** `website.SiteSettings` is a singleton holding the school's name and branding. A new deployment is provisioned with `manage.py setup_school`; `seed_demo_data` creates the Aquila International School demo.
+- **Areas built:** auth, people & academic structure, attendance, grades/report cards (PDF), fees/payments (PDF receipts, CSV reports), the school's public website (branding, hero slider, staff directory, gallery, pages, announcements, contact form with admin inbox), admin dashboards, email notifications, parent portal, the rule-based "Ask AI" assistant, and the production self-hosting setup.
 
 ## How to use this
 

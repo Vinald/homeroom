@@ -12,17 +12,23 @@ Everything backend-related runs via Docker Compose from the start; no host-insta
 1. Copy `backend/.env.example` to `backend/.env`, and `frontend/.env.example` to `frontend/.env`, adjusting values if needed.
 2. `docker compose up --build`
 3. In another terminal: `docker compose exec backend python manage.py migrate`
-4. `docker compose exec backend python manage.py createsuperuser` creates a platform admin account, or use the seed command below instead.
-5. `docker compose exec backend python manage.py seed_demo_data` seeds two demo schools with a full set of users per role (school admin, teachers, students, a parent). All seeded accounts use password `password123`. Safe to re-run.
+4. `docker compose exec backend python manage.py seed_demo_data` seeds the demo school (Aquila International School) with users for every role (`admin@aquila.edu`, `teacher1@aquila.edu`, `student1@aquila.edu`, `parent1@aquila.edu`, and more). All seeded accounts use password `password123`. Safe to re-run.
+5. Alternatively, `docker compose exec backend python manage.py setup_school` runs the interactive first-time setup a real deployment uses (school branding + first school admin).
 
 ## Day to day
 
 - `docker compose up` starts Postgres (`db`), Django backend (`backend`), and the Next.js frontend (`frontend`).
 - Django admin: http://localhost:8000/admin/
 - API root: http://localhost:8000/api/v1/
-- Frontend: http://localhost:3000/
+- Frontend: http://localhost:3000/ (the school's public site is at http://localhost:3000/site)
 - `docker compose exec backend python manage.py <command>` for any manage.py command (migrations, shell, etc.). Don't run Django commands on the host; the project's Python environment lives in the container.
 - `docker compose exec frontend pnpm <command>` likewise for any frontend package-manager command.
+- Backend tests: `docker compose exec backend python manage.py test`. CI (`.github/workflows/tests.yml`) also runs `makemigrations --check`, frontend lint, and a frontend build, then publishes images to GHCR on merges to `main`.
+- If a host port is already taken by another project, change the host side of the mapping in your local `docker-compose.yml` (for example `"5433:5432"`) and don't commit it.
+
+## Production
+
+`docker-compose.prod.yml` runs the published GHCR images (gunicorn backend, Next.js standalone frontend) with `config.settings.prod`. See the wiki's `Self-Hosting` page for the full client setup.
 
 ## Documentation practice: keep this current every time, not just at milestones
 
