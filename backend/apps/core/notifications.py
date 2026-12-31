@@ -61,3 +61,19 @@ def notify_fee_due(invoice) -> bool:
     )
     send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, parent_emails, fail_silently=True)
     return True
+
+
+def notify_password_reset(user, reset_url) -> bool:
+    """Email a password reset link. Returns whether an email was sent."""
+    name = user.first_name or user.email
+    subject = "Reset your Homeroom password"
+    message = (
+        f"Hi {name},\n\n"
+        "Someone asked to reset the password for your Homeroom account. If that was you, "
+        f"open this link to choose a new password:\n\n{reset_url}\n\n"
+        "The link works once and expires in 24 hours. If you didn't ask for this, you can "
+        "ignore this email; your password won't change."
+    )
+    send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [user.email], fail_silently=True)
+    return True
+

@@ -112,12 +112,17 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "login": env("THROTTLE_LOGIN_RATE", default="10/minute"),
         "contact": env("THROTTLE_CONTACT_RATE", default="5/hour"),
+        "password_reset": env("THROTTLE_PASSWORD_RESET_RATE", default="5/hour"),
     },
 }
 
 CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=["http://localhost:3000"])
 
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:3000")
+
+# Password reset links (apps.accounts PasswordResetRequestView) stay valid
+# for 24 hours, and only until the password is changed.
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 24
 
 # There's one school per deployment now; used wherever a per-school domain
 # was previously derived from School.subdomain (e.g. pseudo-email generation).

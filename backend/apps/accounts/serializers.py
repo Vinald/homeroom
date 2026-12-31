@@ -112,3 +112,14 @@ class TeacherSerializer(_PersonSerializer):
             "hire_date",
             "temporary_password",
         ]
+
+
+class PasswordResetRequestSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+
+class PasswordResetConfirmSerializer(serializers.Serializer):
+    uid = serializers.CharField()
+    token = serializers.CharField()
+    new_password = serializers.CharField(write_only=True)
+

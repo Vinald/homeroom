@@ -38,3 +38,19 @@ export const roleDashboardPath: Record<Role, string> = {
   student: "/student",
   parent: "/parent",
 };
+
+export function requestPasswordReset(email: string) {
+  return apiClient.request<void>("/auth/password-reset/", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+    auth: false,
+  });
+}
+
+export function confirmPasswordReset(uid: string, token: string, newPassword: string) {
+  return apiClient.request<void>("/auth/password-reset/confirm/", {
+    method: "POST",
+    body: JSON.stringify({ uid, token, new_password: newPassword }),
+    auth: false,
+  });
+}
