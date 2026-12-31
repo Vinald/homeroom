@@ -49,4 +49,4 @@ class Grade(AuditModel):
         ]
 
     def __str__(self):
-        return f"{self.student} — {self.subject} — {self.exam}: {self.score}/{self.max_score}"
+        return f"{self.student} - {self.subject} - {self.exam}: {self.score}/{self.max_score}"

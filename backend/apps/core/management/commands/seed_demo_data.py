@@ -20,7 +20,7 @@ TEACHER_COUNT = 2
 STUDENT_COUNT = 3
 
 # Real content pulled from the aquila reference project (the user's own earlier, single-school
-# site) — actual copy and photos, not generated placeholders. See seed_assets/aquila/ for images.
+# site): actual copy and photos, not generated placeholders. See seed_assets/aquila/ for images.
 AQUILA_TAGLINE = "Growing Together, Achieving More"
 AQUILA_CONTACT_EMAIL = "info@aquilainternational.sc.ug"
 AQUILA_CONTACT_PHONE = "+256 393 247 828"
@@ -37,7 +37,7 @@ AQUILA_PAGES = [
         "We're preparing to welcome our first students in late 2026 / early 2027.\n\n"
         "Our campus, curriculum, and founding staff are being put in place now. We're designing "
         "every classroom, play area, and learning space around how young children actually learn "
-        "— through play, discovery, literacy, numeracy, and strong foundational values.\n\n"
+        "through play, discovery, literacy, numeracy, and strong foundational values.\n\n"
         "Admissions are open now for our founding class. Enrolling early secures your child a "
         "place in our first cohort of Aquila International School.\n\n"
         "At Aquila International School, we believe in fostering not just academic achievement, "
@@ -49,16 +49,16 @@ AQUILA_PAGES = [
         "Word From the Head Teacher",
         "\"Our theme this year is 'Growing Together, Achieving More'. When we invest in each "
         "other, we all rise.\"\n\n"
-        "Dear parents and prospective families — welcome to Aquila International School as we "
+        "Dear parents and prospective families, welcome to Aquila International School as we "
         "prepare to open our doors.\n\n"
         "We're building this school from the ground up, with the dedication of our founding staff "
         "and the support of our community, so that from day one, every learner is nurtured to "
         "their fullest potential.\n\n"
-        "Excellence is not an accident — it is the result of consistent effort, high expectations, "
+        "Excellence is not an accident; it is the result of consistent effort, high expectations, "
         "and a culture of learning. I invite every member of our founding school family to embrace "
         "that culture wholeheartedly.\n\n"
         "Together, we will achieve more. Knowledge is Power!\n\n"
-        "— Alice Johnson (PhD), Head Teacher, Aquila International School",
+        "Alice Johnson (PhD), Head Teacher, Aquila International School",
     ),
     (
         "admissions",
@@ -81,7 +81,7 @@ AQUILA_PAGES = [
         "- Immunisation / health record\n"
         "- Copy of National ID or passport (for parent or guardian)\n"
         "- Report from previous school, if applicable\n\n"
-        "\"At Aquila, we don't just educate minds — we shape lives.\"",
+        "\"At Aquila, we don't just educate minds, we shape lives.\"",
     ),
 ]
 AQUILA_ANNOUNCEMENTS = [
@@ -116,13 +116,13 @@ AQUILA_HERO_SLIDES = [
     ),
     (
         "A New Beginning",
-        "Opening late 2026 / early 2027 — join our founding class and be part of Aquila from day "
+        "Opening late 2026 / early 2027. Join our founding class and be part of Aquila from day "
         "one.",
         "hero-3-new-beginning.jpg",
     ),
     (
         "Growing Together, Achieving More",
-        "Our annual theme — when we invest in each other, we all rise. Arise and Shine.",
+        "Our annual theme: when we invest in each other, we all rise. Arise and Shine.",
         "hero-4-growing-together.jpg",
     ),
 ]

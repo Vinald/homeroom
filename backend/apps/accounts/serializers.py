@@ -20,7 +20,7 @@ class _PersonSerializer(serializers.ModelSerializer):
     """
     Shared shape for StudentSerializer/TeacherSerializer: both wrap a
     User + a one-to-one profile. `id` (from each subclass's Meta.model) is
-    the profile's own pk — what other endpoints (Enrollment.student,
+    the profile's own pk, which is what other endpoints (Enrollment.student,
     ClassSubjectTeacher.teacher, ...) reference. `user_id` is only for
     cross-referencing auth.
     """

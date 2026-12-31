@@ -105,7 +105,7 @@ class AssistantQATests(APITestCase):
         self.assertIn("80.00 outstanding", response.data["answer"])
 
     def test_word_that_contains_a_keyword_is_not_misrouted(self):
-        """"However" contains "owe" (a fee keyword) as a substring — it must not
+        """"However" contains "owe" (a fee keyword) as a substring; it must not
         be treated as a fee question, and should fall through to the generic help text."""
         from apps.assistant.service import HELP_TEXT
 

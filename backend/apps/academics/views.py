@@ -117,7 +117,7 @@ class SubjectViewSet(ModelViewSet):
     """
     queryset = Subject.objects.all()
     serializer_class = SubjectSerializer
-    # Admin-write, but teachers need read access too — they pick a subject
+    # Admin-write, but teachers need read access too; they pick a subject
     # when entering grades (see /teacher/grades). Same shape as ExamViewSet.
     permission_classes = [SchoolStaffReadOnlyOrAdminWrite]
 

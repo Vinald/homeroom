@@ -52,7 +52,7 @@
 :root {
   /* Without this, some browsers/OSes apply their own automatic dark-mode
      color inversion on top of our own theming, double-inverting text and
-     backgrounds independently — this is what causes invisible or
+     backgrounds independently; this is what causes invisible or
      wrong-contrast text regardless of which theme is active. */
   color-scheme: light;
   --background: oklch(0.98 0.01 250);
@@ -133,7 +133,7 @@
   }
   html {
     @apply font-sans;
-    /* 18px base instead of the browser default 16px — scales every rem-based
+    /* 18px base instead of the browser default 16px; scales every rem-based
        Tailwind text size across the app proportionally. */
     font-size: 112.5%;
   }

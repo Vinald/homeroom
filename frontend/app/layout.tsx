@@ -20,7 +20,7 @@ const playfairDisplay = Playfair_Display({
 
 export const metadata: Metadata = {
   title: "Homeroom",
-  description: "Homeroom — multi-tenant school management platform",
+  description: "Homeroom: school management system",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

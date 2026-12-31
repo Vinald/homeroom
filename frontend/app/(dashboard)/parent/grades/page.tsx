@@ -62,7 +62,7 @@ export default function ParentGradesPage() {
         <>
           <div className="max-w-2xl">
             <BarChartCard
-              title="Latest exam — score by subject (%)"
+              title="Latest exam: score by subject (%)"
               valueLabel="Score"
               yDomain={[0, 100]}
               data={latestExamSubjectScores(report.exams)}
@@ -72,7 +72,7 @@ export default function ParentGradesPage() {
             <Card key={exam.exam}>
               <CardHeader>
                 <CardTitle>
-                  {exam.exam} — {exam.term}
+                  {exam.exam} - {exam.term}
                 </CardTitle>
               </CardHeader>
               <CardContent>

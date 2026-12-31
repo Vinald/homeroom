@@ -9,7 +9,7 @@ class ApiError extends Error {
 }
 
 // Access tokens are short-lived (5 min). Without this, every request made
-// after expiry silently 401s — query data goes empty, and anything deriving
+// after expiry silently 401s: query data goes empty, and anything deriving
 // a label from that data (e.g. a Select showing the name for a stored id)
 // falls back to its placeholder, which *looks* like state got reset even
 // though it didn't. De-duped so concurrent 401s trigger one refresh, not one each.
@@ -46,7 +46,7 @@ async function refreshAccessToken(): Promise<string | null> {
 }
 
 // Shared auth-header + 401-refresh-and-retry logic for both JSON and blob
-// requests — request() and requestBlob() differ only in how they read the
+// requests: request() and requestBlob() differ only in how they read the
 // body of the resulting response.
 async function fetchWithAuth(
   path: string,
@@ -98,7 +98,7 @@ async function requestBlob(
   return res.blob();
 }
 
-// Downloads an authenticated endpoint's response as a file — plain <a href>
+// Downloads an authenticated endpoint's response as a file; plain <a href>
 // links can't carry the Authorization header, so this fetches the blob
 // first and triggers the save via a throwaway, invisible anchor. Every call
 // site is a bare onClick with no local error state, so failures are
@@ -154,7 +154,7 @@ export function errorMessage(err: unknown): string {
         .join("; ");
     }
   } catch {
-    // err.message wasn't JSON (e.g. it was already a `detail` string) — fall through.
+    // err.message wasn't JSON (e.g. it was already a `detail` string); fall through.
   }
   return err.message;
 }

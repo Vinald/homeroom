@@ -25,7 +25,7 @@ class Command(BaseCommand):
     help = "Interactively configure a new school deployment: branding + first school_admin user."
 
     def handle(self, *args, **options):
-        self.stdout.write(self.style.MIGRATE_HEADING("Homeroom — new deployment setup"))
+        self.stdout.write(self.style.MIGRATE_HEADING("Homeroom: new deployment setup"))
 
         self._setup_site_settings()
         self._setup_school_admin()
@@ -61,7 +61,7 @@ class Command(BaseCommand):
             if path.is_file():
                 settings_obj.logo.save(path.name, ContentFile(path.read_bytes()), save=False)
             else:
-                self.stdout.write(self.style.WARNING(f"  '{logo_path}' is not a file — skipping logo."))
+                self.stdout.write(self.style.WARNING(f"  '{logo_path}' is not a file, skipping logo."))
 
         settings_obj.save()
         self.stdout.write(self.style.SUCCESS(f"  Saved site settings for '{name or 'the school'}'."))

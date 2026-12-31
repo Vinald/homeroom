@@ -8,7 +8,7 @@ from .service import handle_message
 
 class AssistantAskView(APIView):
     """
-    POST {"question": "..."} — rule-based assistant, answers read-only
+    POST {"question": "..."}: rule-based assistant, answers read-only
     questions about attendance/fees.
     """
 

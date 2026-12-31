@@ -5,7 +5,7 @@ from apps.core.models import AuditModel
 
 class SiteSettings(AuditModel):
     """
-    Singleton — there is exactly one school, so exactly one row. Use
+    Singleton: there is exactly one school, so exactly one row. Use
     `SiteSettings.get_solo()` rather than querying directly.
     """
 

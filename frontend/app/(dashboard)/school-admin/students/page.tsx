@@ -108,14 +108,14 @@ export default function StudentsPage() {
 
           {createdPassword && (
             <p className="mt-4 rounded-md bg-muted p-3 text-sm">
-              Created <strong>{createdPassword.email}</strong> — temporary password:{" "}
+              Created <strong>{createdPassword.email}</strong>. Temporary password:{" "}
               <code>{createdPassword.password}</code> (share this with the student; it won&apos;t be shown again).
             </p>
           )}
 
           <div className="mt-6 flex flex-col gap-2">
             <Label htmlFor="csv">
-              Or bulk-import via CSV (columns: email,first_name,last_name,admission_no,date_of_birth,gender —
+              Or bulk-import via CSV (columns: email,first_name,last_name,admission_no,date_of_birth,gender;
               leave email blank to auto-generate it from the name)
             </Label>
             <input

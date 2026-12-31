@@ -11,7 +11,7 @@ from .permissions import IsSchoolAdmin
 
 class DashboardSummaryView(APIView):
     """
-    GET /api/v1/dashboard/summary/ — school-wide attendance %, grade average,
+    GET /api/v1/dashboard/summary/: school-wide attendance %, grade average,
     and fee collection. Scoped to the current academic year where one is
     marked `is_current`; falls back to all records otherwise.
     """

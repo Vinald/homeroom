@@ -118,7 +118,7 @@ FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:3000")
 SCHOOL_DOMAIN = env("SCHOOL_DOMAIN", default="homeroom.local")
 
 # Notifications (absence/fee-due emails, apps.core.notifications). Same
-# "inert until configured" pattern as Stripe above: with no EMAIL_HOST set,
+# "inert until configured": with no EMAIL_HOST set,
 # mail goes to the console backend (visible in `docker compose logs backend`)
 # so local dev and this repo's own verification never need real SMTP creds.
 EMAIL_HOST = env("EMAIL_HOST", default="")

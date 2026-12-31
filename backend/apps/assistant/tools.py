@@ -23,7 +23,7 @@ def attendance_summary(section_id=None, below_percent=None):
         sections = sections.filter(id=section_id)
 
     # A record only counts if the student was actively enrolled in that same
-    # section — checked with a correlated Exists rather than a `student_id__in`
+    # section, checked with a correlated Exists rather than a `student_id__in`
     # join, so a student with more than one active enrollment row can't cause
     # a record to be double-counted.
     active_enrollment = Enrollment.objects.filter(

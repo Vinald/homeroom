@@ -11,7 +11,7 @@ class Command(BaseCommand):
     help = (
         "Email every parent linked to a student with an unpaid/partially-paid invoice due "
         "within --days-ahead days (including already-overdue ones). Run manually or on a "
-        "schedule (e.g. a daily cron) — there's no background scheduler wired up yet."
+        "schedule (e.g. a daily cron); there's no background scheduler wired up yet."
     )
 
     def add_arguments(self, parser):
