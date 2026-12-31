@@ -13,7 +13,7 @@ function Select(props: React.ComponentProps<typeof SelectPrimitive.Root>) {
       {...rest}
       onValueChange={(value, eventDetails) => {
         // base-ui fires onValueChange(null, ...) when the popup is dismissed
-        // without picking anything — e.g. it loses focus because another
+        // without picking anything, e.g. it loses focus because another
         // Select's trigger was clicked. Every caller in this app treats
         // `value` as "the new selection", so a bare pass-through here would
         // silently clobber an already-made choice whenever a sibling Select

@@ -21,7 +21,7 @@ class FeeStructure(AuditModel):
     term = models.CharField(max_length=64, blank=True)
 
     def __str__(self):
-        return f"{self.name} — {self.amount}"
+        return f"{self.name} - {self.amount}"
 
 
 class Invoice(AuditModel):
@@ -55,7 +55,7 @@ class Invoice(AuditModel):
             self.status = self.Status.PAID
 
     def __str__(self):
-        return f"{self.student} — {self.fee_structure.name} ({self.status})"
+        return f"{self.student} - {self.fee_structure.name} ({self.status})"
 
 
 class Payment(AuditModel):
@@ -75,4 +75,4 @@ class Payment(AuditModel):
     )
 
     def __str__(self):
-        return f"{self.invoice} — {self.amount} ({self.method})"
+        return f"{self.invoice} - {self.amount} ({self.method})"

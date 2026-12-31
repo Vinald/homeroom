@@ -17,11 +17,11 @@ from .serializers import CurrentUserSerializer, StudentSerializer, TeacherSerial
 
 
 class LoginView(TokenObtainPairView):
-    """POST /api/v1/auth/login/ — returns {access, refresh} on valid email/password."""
+    """POST /api/v1/auth/login/: returns {access, refresh} on valid email/password."""
 
 
 class LogoutView(APIView):
-    """POST /api/v1/auth/logout/ — blacklists the given refresh token."""
+    """POST /api/v1/auth/logout/: blacklists the given refresh token."""
 
     permission_classes = [permissions.IsAuthenticated]
 
@@ -37,7 +37,7 @@ class LogoutView(APIView):
 
 
 class CurrentUserView(generics.RetrieveAPIView):
-    """GET /api/v1/auth/me/ — the authenticated user's own profile."""
+    """GET /api/v1/auth/me/: the authenticated user's own profile."""
 
     serializer_class = CurrentUserSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -47,7 +47,7 @@ class CurrentUserView(generics.RetrieveAPIView):
 
 
 class MyChildrenView(APIView):
-    """GET /api/v1/parents/me/children/ — the authenticated parent's own children."""
+    """GET /api/v1/parents/me/children/: the authenticated parent's own children."""
 
     permission_classes = [permissions.IsAuthenticated]
 

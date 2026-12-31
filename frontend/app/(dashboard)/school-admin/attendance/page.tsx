@@ -81,7 +81,7 @@ export default function AttendanceReportPage() {
                       <TableCell>{row.present_days}</TableCell>
                       <TableCell>{row.total_days}</TableCell>
                       <TableCell>
-                        {row.attendance_percent !== null ? `${row.attendance_percent}%` : "—"}
+                        {row.attendance_percent !== null ? `${row.attendance_percent}%` : "-"}
                       </TableCell>
                     </TableRow>
                   ))}

@@ -111,7 +111,7 @@ class InvoiceViewSet(ModelViewSet):
     @action(detail=True, methods=["get"])
     def receipt(self, request, pk=None):
         """
-        GET /invoices/{id}/receipt/ — a PDF receipt listing the invoice and
+        GET /invoices/{id}/receipt/: a PDF receipt listing the invoice and
         every payment recorded against it. Access follows the same rules as
         every other invoice endpoint: get_object() is scoped by get_queryset()
         above, so a student/parent can only ever reach their own/their child's.
@@ -205,7 +205,7 @@ def _collection_report_invoices(request):
 
 
 class CollectionReportView(APIView):
-    """GET /finance/reports/collection/?fee_structure=<id> — who's paid, who hasn't."""
+    """GET /finance/reports/collection/?fee_structure=<id>: who's paid, who hasn't."""
 
     permission_classes = [FinancePermission]
 
@@ -239,7 +239,7 @@ class CollectionReportView(APIView):
 
 
 class CollectionReportCsvView(APIView):
-    """GET /finance/reports/collection/export/?fee_structure=<id> — same rows, as a CSV download."""
+    """GET /finance/reports/collection/export/?fee_structure=<id>: same rows, as a CSV download."""
 
     permission_classes = [FinancePermission]
 

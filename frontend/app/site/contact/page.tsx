@@ -55,7 +55,7 @@ export default function SchoolSiteContactPage() {
 
         {mutation.isSuccess ? (
           <p className="mt-8 rounded-md bg-muted p-4">
-            Thanks — your message has been sent. We&apos;ll get back to you soon.
+            Thanks! Your message has been sent. We&apos;ll get back to you soon.
           </p>
         ) : (
           <form className="mt-8 flex flex-col gap-4" onSubmit={handleSubmit}>

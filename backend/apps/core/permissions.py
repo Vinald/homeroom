@@ -20,7 +20,7 @@ class IsSchoolAdmin(BasePermission):
 class SchoolStaffReadOnlyOrAdminWrite(BasePermission):
     """
     Admins can read and write. Teachers can read only.
-    Students/parents get no access here — they're handled elsewhere.
+    Students/parents get no access here; they're handled elsewhere.
     """
 
     def has_permission(self, request, view):

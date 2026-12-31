@@ -13,7 +13,7 @@ def generate_unique_email(first_name: str, last_name: str) -> str:
     """
     firstname.lastname@<settings.SCHOOL_DOMAIN>, deduplicated with a numeric
     suffix on collision. These are login identifiers, not real deliverable
-    addresses — no email sending is set up for them, and this keeps
+    addresses; no email sending is set up for them, and this keeps
     auto-generated addresses from ever colliding with someone's real email.
     """
     first = slugify(first_name) or "user"

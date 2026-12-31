@@ -20,7 +20,7 @@ from .serializers import (
 
 
 class SiteSettingsView(APIView):
-    """GET/PATCH /website/settings/ — the single site-settings row for this school."""
+    """GET/PATCH /website/settings/: the single site-settings row for this school."""
 
     permission_classes = [IsSchoolAdmin]
 
@@ -69,7 +69,7 @@ class StaffMemberViewSet(ModelViewSet):
 
 
 class ContactMessageViewSet(ModelViewSet):
-    """Read-only admin inbox — messages only ever arrive via PublicContactSubmitView."""
+    """Read-only admin inbox: messages only ever arrive via PublicContactSubmitView."""
 
     queryset = ContactMessage.objects.all()
     serializer_class = ContactMessageSerializer
@@ -77,11 +77,11 @@ class ContactMessageViewSet(ModelViewSet):
     http_method_names = ["get", "delete", "head", "options"]
 
 
-# --- Public, unauthenticated — there's exactly one school/site now ---
+# --- Public, unauthenticated; there's exactly one school/site now ---
 
 
 class PublicSiteView(APIView):
-    """GET /public/site/ — school identity + site settings, no auth."""
+    """GET /public/site/: school identity + site settings, no auth."""
 
     permission_classes = [permissions.AllowAny]
 
@@ -109,7 +109,7 @@ class PublicSiteView(APIView):
 
 
 class PublicPagesView(APIView):
-    """GET /public/pages/ — published pages, for building nav."""
+    """GET /public/pages/: published pages, for building nav."""
 
     permission_classes = [permissions.AllowAny]
 
@@ -119,7 +119,7 @@ class PublicPagesView(APIView):
 
 
 class PublicPageDetailView(APIView):
-    """GET /public/pages/{slug}/ — one published page's content."""
+    """GET /public/pages/{slug}/: one published page's content."""
 
     permission_classes = [permissions.AllowAny]
 
@@ -131,7 +131,7 @@ class PublicPageDetailView(APIView):
 
 
 class PublicAnnouncementsView(APIView):
-    """GET /public/announcements/ — published announcements, newest first."""
+    """GET /public/announcements/: published announcements, newest first."""
 
     permission_classes = [permissions.AllowAny]
 
@@ -141,7 +141,7 @@ class PublicAnnouncementsView(APIView):
 
 
 class PublicMediaView(APIView):
-    """GET /public/media/ — the school's published photo gallery."""
+    """GET /public/media/: the school's published photo gallery."""
 
     permission_classes = [permissions.AllowAny]
 
@@ -151,7 +151,7 @@ class PublicMediaView(APIView):
 
 
 class PublicHeroSlidesView(APIView):
-    """GET /public/hero-slides/ — published hero slides, in order."""
+    """GET /public/hero-slides/: published hero slides, in order."""
 
     permission_classes = [permissions.AllowAny]
 
@@ -161,7 +161,7 @@ class PublicHeroSlidesView(APIView):
 
 
 class PublicStaffView(APIView):
-    """GET /public/staff/ — published staff directory, in order."""
+    """GET /public/staff/: published staff directory, in order."""
 
     permission_classes = [permissions.AllowAny]
 
@@ -172,9 +172,9 @@ class PublicStaffView(APIView):
 
 class PublicContactSubmitView(APIView):
     """
-    POST /public/contact/ — a website visitor's contact form submission.
+    POST /public/contact/: a website visitor's contact form submission.
     Saved (so the school has a real inbox, not just an email that might
-    get lost) and emailed to the school's contact address, best-effort —
+    get lost) and emailed to the school's contact address, best-effort:
     a mail failure never turns into a failed submission.
     """
 

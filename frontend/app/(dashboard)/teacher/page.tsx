@@ -146,7 +146,7 @@ export default function TeacherDashboardPage() {
       {sectionId && roster && (
         <Card>
           <CardHeader>
-            <CardTitle>{sectionLabel} — {date}</CardTitle>
+            <CardTitle>{sectionLabel} - {date}</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -204,7 +204,7 @@ export default function TeacherDashboardPage() {
 
       {sectionId && roster && roster.length > 0 && (
         <div className="max-w-sm">
-          <DonutChartCard title={`${sectionLabel} — ${date} breakdown`} data={statusBreakdown} />
+          <DonutChartCard title={`${sectionLabel} - ${date} breakdown`} data={statusBreakdown} />
         </div>
       )}
     </div>

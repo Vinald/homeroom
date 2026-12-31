@@ -91,7 +91,7 @@ export default function TeachersPage() {
 
           {createdPassword && (
             <p className="mt-4 rounded-md bg-muted p-3 text-sm">
-              Created <strong>{createdPassword.email}</strong> — temporary password:{" "}
+              Created <strong>{createdPassword.email}</strong>. Temporary password:{" "}
               <code>{createdPassword.password}</code> (share this with the teacher; it won&apos;t be shown again).
             </p>
           )}

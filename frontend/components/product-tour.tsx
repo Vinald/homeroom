@@ -23,7 +23,7 @@ function markTourCompleted(role: string) {
   try {
     localStorage.setItem(tourStorageKey(role), "1");
   } catch {
-    // Best-effort — a private-browsing tab just re-shows the tour next visit.
+    // Best-effort: a private-browsing tab just re-shows the tour next visit.
   }
 }
 

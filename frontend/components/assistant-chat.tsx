@@ -47,7 +47,7 @@ export function AssistantChat() {
           <div className="flex flex-col gap-3">
             {messages.length === 0 && (
               <p className="text-sm text-muted-foreground">
-                Ask about attendance or fee collection — e.g. &ldquo;which sections have
+                Ask about attendance or fee collection, e.g. &ldquo;which sections have
                 attendance below 80%?&rdquo; or &ldquo;who has outstanding fees?&rdquo;
               </p>
             )}
@@ -67,7 +67,7 @@ export function AssistantChat() {
           </div>
           {pendingAction != null && !loading && (
             <p className="text-xs text-muted-foreground">
-              Waiting for your reply above — or type &ldquo;cancel&rdquo; to stop.
+              Waiting for your reply above, or type &ldquo;cancel&rdquo; to stop.
             </p>
           )}
           {error && <p className="text-sm text-destructive">{error}</p>}

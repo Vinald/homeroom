@@ -30,7 +30,7 @@ export default function StudentDashboardPage() {
           <CardTitle className="text-sm font-normal text-muted-foreground">Attendance rate</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-3xl font-semibold">{percent !== null ? `${percent}%` : "—"}</p>
+          <p className="text-3xl font-semibold">{percent !== null ? `${percent}%` : "-"}</p>
           <p className="text-sm text-muted-foreground">
             {present} of {total} day{total === 1 ? "" : "s"} present
           </p>

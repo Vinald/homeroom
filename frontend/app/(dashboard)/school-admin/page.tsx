@@ -28,7 +28,7 @@ function StatCard({
           <CardTitle className="text-sm font-normal text-muted-foreground">{label}</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-3xl font-semibold">{value ?? "—"}</p>
+          <p className="text-3xl font-semibold">{value ?? "-"}</p>
           {sublabel && <p className="text-sm text-muted-foreground">{sublabel}</p>}
         </CardContent>
       </Card>
@@ -55,12 +55,12 @@ export default function SchoolAdminDashboardPage() {
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
         <StatCard
           label="Attendance"
-          value={summary?.attendance_percent !== null && summary?.attendance_percent !== undefined ? `${summary.attendance_percent}%` : "—"}
+          value={summary?.attendance_percent !== null && summary?.attendance_percent !== undefined ? `${summary.attendance_percent}%` : "-"}
           href="/school-admin/attendance"
         />
         <StatCard
           label="Grade average"
-          value={summary?.grade_average !== null && summary?.grade_average !== undefined ? `${summary.grade_average}%` : "—"}
+          value={summary?.grade_average !== null && summary?.grade_average !== undefined ? `${summary.grade_average}%` : "-"}
           href="/school-admin/exams"
         />
         <StatCard
@@ -69,7 +69,7 @@ export default function SchoolAdminDashboardPage() {
             summary?.fee_collection.collection_percent !== null &&
             summary?.fee_collection.collection_percent !== undefined
               ? `${summary.fee_collection.collection_percent}%`
-              : "—"
+              : "-"
           }
           sublabel={
             summary

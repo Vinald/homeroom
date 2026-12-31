@@ -1,26 +1,45 @@
 # Homeroom
 
-Homeroom is a standalone school management system: one school per deployment, with its own
-database and its own public-facing website bundled in. It covers the day-to-day of running a
-school — students, classes, attendance, grades/report cards, fees, and parent visibility — plus a
-small rule-based "Ask AI" assistant for attendance/fee questions.
+Homeroom is a self-hosted school management system. Each deployment runs one school, with its own
+database and its own public website built in. It covers the day-to-day of running a school:
+students, classes, attendance, grades and report cards, fees, and a portal for parents.
 
-It's sold and self-hosted per client (a client runs their own instance via Docker, from versioned
-images this repo publishes to GHCR), not rented as multi-tenant SaaS — see
-[Self-Hosting](https://github.com/Vinald/homeroom/wiki/Self-Hosting) below.
+Schools buy a license and run their own instance with Docker, using versioned images published to
+GHCR. It is not a shared multi-tenant SaaS. See
+[Self-Hosting](https://github.com/Vinald/homeroom/wiki/Self-Hosting).
 
-Solo-built, casual pace, no hard deadline. **Full documentation lives on the
-[wiki](https://github.com/Vinald/homeroom/wiki)** — role-by-role guides, architecture,
-build history, known limitations, and open questions.
+**Full documentation lives on the [wiki](https://github.com/Vinald/homeroom/wiki):** role guides,
+architecture, build history, known limitations, and open questions.
+
+## Features
+
+- **School admin:** students and teachers (including CSV bulk import), academic years, terms,
+  classes and sections, subjects, enrollments, exams, attendance reports, and a dashboard with
+  school-wide attendance, grades, and fee collection.
+- **Teachers:** take attendance per section and enter exam grades.
+- **Students:** view their own grades and report cards (PDF download) and their fees.
+- **Parents:** view their children's attendance, grades, fees, and school announcements.
+- **Fees:** fee structures, invoices, payments, PDF receipts, collection reports (CSV export), and
+  fee-due reminder emails.
+- **Public website:** the school's own site, managed from the admin dashboard: branding, hero
+  slider, pages, announcements, staff directory, photo gallery, and a contact form with an admin
+  inbox.
+- **Ask AI:** a small rule-based assistant that answers attendance and fee questions from the
+  school's own data. It is deterministic and read-only, with no external AI service.
+- **Notifications:** absence and fee-due emails. With no SMTP configured, mail is printed to the
+  backend logs.
+- Light and dark mode, plus a guided product tour for first-time users.
 
 ## Stack
 
-- **Backend:** Django + Django REST Framework, PostgreSQL
-- **Frontend:** Next.js (TypeScript, App Router), Tailwind + shadcn/ui, TanStack Query
-- **Auth:** JWT (access + refresh), role-based (school admin / teacher / student / parent)
+- **Backend:** Django 6 + Django REST Framework, PostgreSQL 17, ReportLab for PDFs
+- **Frontend:** Next.js 16 (TypeScript, App Router), React 19, Tailwind + shadcn/ui, TanStack Query,
+  Recharts
+- **Auth:** JWT (access + refresh) with four roles: school admin, teacher, student, parent
 - **Dev environment:** Docker Compose (Postgres + Django + Next.js)
-- **Production:** gunicorn + Next.js standalone server, published as versioned images to GHCR
+- **Production:** gunicorn + Next.js standalone server, published to GHCR on every merge to `main`
   (`ghcr.io/vinald/homeroom-backend`, `ghcr.io/vinald/homeroom-frontend`)
+- **CI:** GitHub Actions runs the backend tests, a migrations check, and frontend lint and build
 
 ## Running it locally
 
@@ -37,24 +56,44 @@ docker compose exec backend python manage.py seed_demo_data
 ```
 
 - Frontend: [http://localhost:3000](http://localhost:3000)
+- Public school site: [http://localhost:3000/site](http://localhost:3000/site)
 - Backend API: [http://localhost:8000/api/v1/](http://localhost:8000/api/v1/)
 - Django admin: [http://localhost:8000/admin/](http://localhost:8000/admin/)
 
-See the wiki's [Getting Started](https://github.com/Vinald/homeroom/wiki/Getting-Started)
-page for demo account logins and a walkthrough of what each role can do.
+`seed_demo_data` creates a demo school (Aquila International School) with one account per role.
+Every account uses the password `password123`, for example `admin@aquila.edu`. See
+[Getting Started](https://github.com/Vinald/homeroom/wiki/Getting-Started) for the full list of
+logins and a walkthrough of each role.
 
-For a real deployment (not local dev), see the wiki's
-[Self-Hosting](https://github.com/Vinald/homeroom/wiki/Self-Hosting) page — it covers
-`docker-compose.prod.yml`, pulling versioned GHCR images, and the one-time `setup_school`
-command that provisions the school and its first admin.
+Run the backend tests with:
+
+```bash
+docker compose exec backend python manage.py test
+```
+
+## Deploying
+
+For a real deployment, see [Self-Hosting](https://github.com/Vinald/homeroom/wiki/Self-Hosting).
+It covers `docker-compose.prod.yml`, pulling versioned GHCR images, and the one-time
+`setup_school` command that creates the school and its first admin.
 
 ## Project structure
 
 ```
 homeroom/
-├── backend/     # Django + DRF API
-├── frontend/    # Next.js app (dashboard + the school's public site)
-├── README.md    # this file
+├── backend/                 # Django + DRF API
+│   ├── apps/                # accounts, academics, attendance, assessments, finance,
+│   │                        # website, assistant, core
+│   └── config/              # settings (dev/prod), URLs
+├── frontend/                # Next.js app: role dashboards + the school's public site
+├── .github/workflows/       # CI: tests, then build and push images to GHCR
 ├── docker-compose.yml       # local dev
-└── docker-compose.prod.yml  # self-hosted production deployment
+├── docker-compose.prod.yml  # self-hosted production deployment
+└── LICENSE                  # proprietary, all rights reserved
 ```
+
+## License
+
+Proprietary. Copyright (c) 2026 Okiror Samuel Vinald. All Rights Reserved. Homeroom may only be
+used under a written license agreement with the copyright owner. See [LICENSE](LICENSE). For
+licensing inquiries, contact okiror1vinald@gmail.com.

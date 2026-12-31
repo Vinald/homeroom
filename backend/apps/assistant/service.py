@@ -1,8 +1,8 @@
 """
 Rule-based admin assistant: no external AI call, no API key, $0 marginal
 cost. Matches keywords/patterns in the question to one of the lookups in
-tools.py and formats the result as text. Deliberately narrow — only
-recognizes the phrasings below — but fully deterministic and auditable.
+tools.py and formats the result as text. Deliberately narrow (only
+recognizes the phrasings below) but fully deterministic and auditable.
 """
 
 import re
@@ -46,7 +46,7 @@ HELP_TEXT = (
 
 def _find_section(question_lower):
     # Longest name first, so e.g. "Grade 9-A" wins over a shorter section
-    # ("Grade 9") that also happens to be a substring of the question — and
+    # ("Grade 9") that also happens to be a substring of the question, and
     # sections of equal length are still compared in a stable, deterministic
     # order rather than whatever order the DB happens to return them in.
     sections = sorted(t.list_sections(), key=lambda s: (-len(s["name"]), s["name"]))
@@ -91,7 +91,7 @@ def _format_arrears(rows, limit):
         return "No outstanding fees found."
     shown = rows[:limit] if limit else rows
     lines = [
-        f"- {row['student']} — {row['fee']}: {row['outstanding']:.2f} outstanding (due {row['due_date']})"
+        f"- {row['student']} - {row['fee']}: {row['outstanding']:.2f} outstanding (due {row['due_date']})"
         for row in shown
     ]
     if len(rows) > len(shown):

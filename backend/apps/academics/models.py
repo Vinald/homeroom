@@ -31,7 +31,7 @@ class SchoolClass(AuditModel):
         verbose_name_plural = "school classes"
 
     def __str__(self):
-        return f"{self.name} — {self.academic_year.name}"
+        return f"{self.name} - {self.academic_year.name}"
 
 
 class Section(AuditModel):
@@ -64,7 +64,7 @@ class Subject(AuditModel):
         ]
 
     def __str__(self):
-        return f"{self.code} — {self.name}"
+        return f"{self.code} - {self.name}"
 
 
 class ClassSubjectTeacher(AuditModel):

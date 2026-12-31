@@ -168,7 +168,7 @@ def _check_report_card_access(user, student):
         raise PermissionDenied("You can only view your own report card.")
     if user.role == user.Role.PARENT and not is_parent_of(user, student):
         raise PermissionDenied("You can only view your own child's report card.")
-    # Teacher scoping here is deliberately open — same simplification as
+    # Teacher scoping here is deliberately open, the same simplification as
     # attendance's student-history lookup: any teacher can look up any
     # student's report; writing grades is still locked to subjects they
     # actually teach (see perform_create/bulk above).
@@ -176,7 +176,7 @@ def _check_report_card_access(user, student):
 
 class ReportCardView(APIView):
     """
-    GET /report-cards/student/{id}/?academic_year=<id> — grades per exam/subject
+    GET /report-cards/student/{id}/?academic_year=<id>: grades per exam/subject
     plus an attendance summary for that academic year, computed on demand.
     """
 
@@ -190,7 +190,7 @@ class ReportCardView(APIView):
 
 
 class MyReportCardView(APIView):
-    """GET /report-cards/me/?academic_year=<id> — the current student's own report card."""
+    """GET /report-cards/me/?academic_year=<id>: the current student's own report card."""
 
     permission_classes = [GradePermission]
 
@@ -206,7 +206,7 @@ def _report_card_pdf_response(report):
     buffer = io.BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=A4)
     styles = getSampleStyleSheet()
-    elements = [Paragraph(f"Report card — {report['student_name']}", styles["Title"]), Spacer(1, 12)]
+    elements = [Paragraph(f"Report card: {report['student_name']}", styles["Title"]), Spacer(1, 12)]
 
     attendance = report["attendance"]
     attendance_line = f"Attendance: {attendance['present_days']} / {attendance['total_days']} days present"
@@ -218,7 +218,7 @@ def _report_card_pdf_response(report):
     if not report["exams"]:
         elements.append(Paragraph("No grades recorded yet.", styles["Normal"]))
     for exam in report["exams"]:
-        elements.append(Paragraph(f"{exam['exam']} — {exam['term']}", styles["Heading2"]))
+        elements.append(Paragraph(f"{exam['exam']} - {exam['term']}", styles["Heading2"]))
         rows = [["Subject", "Score"]] + [
             [s["subject"], f"{s['score']} / {s['max_score']}"] for s in exam["subjects"]
         ]
@@ -242,7 +242,7 @@ def _report_card_pdf_response(report):
 
 
 class ReportCardPdfView(APIView):
-    """GET /report-cards/student/{id}/export/?academic_year=<id> — same data as ReportCardView, as a PDF."""
+    """GET /report-cards/student/{id}/export/?academic_year=<id>: same data as ReportCardView, as a PDF."""
 
     permission_classes = [GradePermission]
 
@@ -254,7 +254,7 @@ class ReportCardPdfView(APIView):
 
 
 class MyReportCardPdfView(APIView):
-    """GET /report-cards/me/export/?academic_year=<id> — the current student's own report card, as a PDF."""
+    """GET /report-cards/me/export/?academic_year=<id>: the current student's own report card, as a PDF."""
 
     permission_classes = [GradePermission]
 

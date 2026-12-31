@@ -623,7 +623,7 @@ export default function WebsitePage() {
             <TableBody>
               {heroSlides?.map((slide) => (
                 <TableRow key={slide.id}>
-                  <TableCell>{slide.title || "—"}</TableCell>
+                  <TableCell>{slide.title || "-"}</TableCell>
                   <TableCell>{slide.order}</TableCell>
                   <TableCell>
                     <StatusBadge tone={slide.is_published ? "success" : "neutral"}>
@@ -833,8 +833,8 @@ export default function WebsitePage() {
             <TableBody>
               {media?.map((item) => (
                 <TableRow key={item.id}>
-                  <TableCell>{item.caption || "—"}</TableCell>
-                  <TableCell>{item.gallery_category || "—"}</TableCell>
+                  <TableCell>{item.caption || "-"}</TableCell>
+                  <TableCell>{item.gallery_category || "-"}</TableCell>
                   <TableCell>
                     <StatusBadge tone={item.is_published ? "success" : "neutral"}>
                       {item.is_published ? "Published" : "Draft"}
@@ -891,7 +891,7 @@ export default function WebsitePage() {
                     <TableCell>
                       {msg.name} ({msg.email})
                     </TableCell>
-                    <TableCell>{msg.subject || "—"}</TableCell>
+                    <TableCell>{msg.subject || "-"}</TableCell>
                     <TableCell>{msg.message}</TableCell>
                     <TableCell>{new Date(msg.submitted_at).toLocaleString()}</TableCell>
                     <TableCell>

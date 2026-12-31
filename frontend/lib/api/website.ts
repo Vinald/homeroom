@@ -203,7 +203,7 @@ export const listContactMessages = () => apiClient.request<ContactMessage[]>("/w
 export const deleteContactMessage = (id: number) =>
   apiClient.request<void>(`/website/contact-messages/${id}/`, { method: "DELETE" });
 
-// --- Public (unauthenticated) — there's exactly one school/site ---
+// --- Public (unauthenticated); there's exactly one school/site ---
 
 export const getPublicSite = () => apiClient.request<PublicSite>("/public/site/", { auth: false });
 

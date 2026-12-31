@@ -5,7 +5,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-school_mgmt}
       POSTGRES_USER: ${POSTGRES_USER:-school_mgmt}
-      # No weak default here on purpose — a production deployment must set a real
+      # No weak default here on purpose: a production deployment must set a real
       # password in its .env, not silently fall back to a known value.
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your .env before running this in production}
     volumes:

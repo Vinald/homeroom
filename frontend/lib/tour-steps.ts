@@ -8,7 +8,7 @@ export type TourStep = {
 const THEME_TOGGLE_STEP: TourStep = {
   target: '[data-tour="theme-toggle"]',
   title: "Light or dark, your call",
-  body: "Switch between light and dark mode any time — your choice is remembered.",
+  body: "Switch between light and dark mode any time. Your choice is remembered.",
 };
 
 const ASK_AI_STEP = (href: string): TourStep => ({
